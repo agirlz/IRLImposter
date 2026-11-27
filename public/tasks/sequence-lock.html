@@ -18,6 +18,7 @@
 </style>
 </head>
 <body>
+<script src="../sfx.js"></script>
 <script src="../retro.js"></script>
 <script src="../retro-board.js"></script>
 <script>
@@ -41,7 +42,7 @@
   var pads = PADS.map(function(p, i){
     var x = 104 + (i % 2) * 352, y = 762 + Math.floor(i / 2) * 230;
     var b = B.key(p.color, x, y, 340, 211, '<svg viewBox="0 0 24 24" fill="#183634">' + p.sym + "</svg>", { cls: "pad", aria: p.aria });
-    b.dataset.i = i; b.style.setProperty("--glow-c", p.glow);
+    b.dataset.i = i; b.style.setProperty("--glow-c", p.glow); b.dataset.sound = "own";
     return b;
   });
   B.fit();
@@ -54,6 +55,7 @@
   var audioCtx = null;
 
   function beep(freq){
+    if (window.SFX){ SFX.tone(freq, 0.3, { gain: 0.15 }); return; }
     try{
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!audioCtx) audioCtx = new AC();
@@ -125,6 +127,7 @@
       accepting = false;
       setPadsEnabled(false);
       setStatus("Not quite", "bad");
+      if (window.SFX) SFX.error();
       setTimeout(playSequence, 700);
     }
   }

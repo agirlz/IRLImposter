@@ -91,12 +91,21 @@
   </div>
   <div class="stamp"><div></div></div>
 </div>
+<script src="../sfx.js"></script>
 <script src="../retro.js"></script>
 <script>
-  // Wheel angle 0..360 maps to 0..120 PSI,
-  // staying within 5 PSI of the target for 1.5s finishes the task, and the
-  // valve slowly closes on its own. The painted gauge only spans 120 degrees,
-  // so the scale is squeezed into 110 degrees of it.
+  // Wheel angle 0..360 maps to 0..120 PSI. Staying within 5 PSI of the
+  // target for HOLD seconds finishes the task. The valve leaks on its own and
+  // the pressure surges and dips unpredictably, so the needle keeps moving
+  // and a hand has to keep correcting it. The painted gauge only spans 120
+  // degrees, so the scale is squeezed into 110 degrees of it.
+  var HOLD = 3;          // seconds in the green zone to finish
+  var LEAK = 16;         // wheel degrees per second the valve closes by itself
+  var SURGE = [16, 10];  // two wandering pushes, degrees per second
+  var phase = [Math.random() * 6.3, Math.random() * 6.3], clock = 0;
+  // A stiff old valve: the wheel only turns about 60% as far as your hand
+  // does, and it creaks and grinds while it moves.
+  var STIFF = 0.6, turned = 0;
   var MAX = 120, PIVOT = [450, 895];
   var target = 30 + Math.round(Math.random() * 60);
   document.getElementById("target").innerHTML = target + "<small>PSI</small>";
@@ -159,19 +168,23 @@
     if (!dragging) return;
     var a = pointerAngle(e), dd = a - lastA;
     if (dd > 180) dd -= 360; if (dd < -180) dd += 360;
+    dd *= STIFF; turned += dd;
     angle = Math.max(0, Math.min(360, angle + dd)); lastA = a;
   });
   hit.addEventListener("pointerup", function(){ dragging = false; });
   hit.addEventListener("pointercancel", function(){ dragging = false; });
   hit.addEventListener("keydown", function(e){
     var step = { ArrowRight: 6, ArrowUp: 6, ArrowLeft: -6, ArrowDown: -6 }[e.key];
-    if (step){ e.preventDefault(); angle = Math.max(0, Math.min(360, angle + step)); }
+    if (step){ e.preventDefault(); turned += step; angle = Math.max(0, Math.min(360, angle + step)); }
   });
 
   function frame(ts){
     if (done) return;
-    var dt = last === null ? 0 : (ts - last) / 1000; last = ts;
-    angle = Math.max(0, angle - dt * 14);
+    var dt = last === null ? 0 : Math.min((ts - last) / 1000, 0.1); last = ts;
+    clock += dt;
+    if (window.SFX && dt > 0){ SFX.creak(turned / dt); turned = 0; }
+    var push = SURGE[0] * Math.sin(clock * 0.9 + phase[0]) + SURGE[1] * Math.sin(clock * 2.3 + phase[1]);
+    angle = Math.max(0, Math.min(360, angle + (push - LEAK) * dt));
     var psi = Math.round(angle / 3);
     wheel.style.transform = "rotate(" + angle + "deg)";
     needle.style.transform = "rotate(" + degOf(psi) + "deg)";
@@ -180,9 +193,10 @@
     var inBand = Math.abs(psi - target) <= 5;
     psiEl.classList.toggle("warn", !inBand);
     held = inBand ? held + dt : Math.max(0, held - dt * 2);
-    Retro.meter(lock, held / 1.5);
-    if (held >= 1.5){
+    Retro.meter(lock, held / HOLD);
+    if (held >= HOLD){
       done = true;
+      if (window.SFX) SFX.creak(0);
       document.getElementById("hold").textContent = "Stabilized";
       Retro.finish("steady-hand", "Pressure stable");
       return;

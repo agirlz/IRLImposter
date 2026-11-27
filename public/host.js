@@ -6,6 +6,11 @@ socket.emit("host:join");
 $("#joinHint").textContent = "Players join and play entirely from station terminals placed around the house — every device auto-assigns itself a room, so just open a station on each one and go.";
 
 $("#startBtn").addEventListener("click", () => socket.emit("host:start"));
+// The host screen hums like the stations and hears the same alarms.
+if (window.SFX) SFX.hum(!window.IRL_DEMO);
+function renderSoundToggle() { $("#soundToggle").textContent = window.SFX && SFX.muted() ? "🔇 Sound: Off" : "🔊 Sound: On"; }
+$("#soundToggle").addEventListener("click", () => { if (window.SFX) SFX.setMuted(!SFX.muted()); renderSoundToggle(); });
+renderSoundToggle();
 $("#resetBtn").addEventListener("click", () => socket.emit("host:reset"));
 $("#skipMeetingBtn").addEventListener("click", () => socket.emit("host:advanceMeeting"));
 
@@ -60,31 +65,43 @@ function applyStaffingBadges() {
   renderDeck();
 }
 
-// Ship schematic: every room in the list as a module off a central
-// corridor, lit when a terminal there is connected. It's about stations,
-// not players, so it never hints at who is where. Adapts to custom rooms.
+// Ship map: each section is a marker on the hull (ChatGPT's host kit), lit
+// when a terminal there is connected, with the real room under it. It's
+// about stations, never players, so it can't hint at who is where. Sections
+// without a spot on the hull (custom ones) are in the cards below only.
+const SHIP_SPOTS = {
+  Navigation: { x: 50, y: 17, sym: "⌖", tone: "#81baff" },
+  Communications: { x: 50, y: 36, sym: "◉", tone: "#c6a0ff" },
+  Electrical: { x: 24, y: 54, sym: "ϟ", tone: "#ffe080" },
+  Reactor: { x: 50, y: 64, sym: "☢", tone: "#ff9a70" },
+  Medbay: { x: 77, y: 54, sym: "✚", tone: "#9ff0cb" },
+  Engineering: { x: 50, y: 84, sym: "⚙", tone: "#e8c28b" },
+};
 function renderDeck() {
-  const svg = document.getElementById("deck");
-  if (!svg) return;
+  const markers = document.getElementById("shipMarkers"), cards = document.getElementById("roomCards");
+  if (!markers || !cards) return;
   const rooms = currentSectionList();
-  const W = 420, TW = 168, TH = 66, GX = 44, GY = 22, TOP = 24;
-  const rows = Math.ceil(rooms.length / 2);
-  const H = TOP * 2 + rows * TH + (rows - 1) * GY;
-  const cx = W / 2, x0 = cx - GX / 2 - TW, x1 = cx + GX / 2;
-  let out = `<path d="M${cx} ${TOP - 10}V${H - TOP + 10}" stroke="#2d5a4d" stroke-width="16" stroke-linecap="round"/>`;
-  rooms.forEach((name, i) => {
-    const left = i % 2 === 0, x = left ? x0 : x1, y = TOP + Math.floor(i / 2) * (TH + GY);
-    const on = (lastStaffing[name] || 0) > 0;
-    const label = name.length > 13 ? name.slice(0, 12) + "…" : name;
-    const status = on ? (lastRooms[name] && lastRooms[name] !== name ? lastRooms[name] : "Connected") : "Waiting";
-    out += `<path d="M${left ? x + TW : x} ${y + TH / 2}H${cx}" stroke="#2d5a4d" stroke-width="8"/>` +
-      `<rect x="${x}" y="${y}" width="${TW}" height="${TH}" rx="12" fill="${on ? "#1c5a42" : "#183a33"}" stroke="${on ? "#8dffb4" : "#c2ac80"}" stroke-width="3"/>` +
-      `<circle cx="${x + 20}" cy="${y + TH / 2}" r="8" fill="${on ? "#a5ffc2" : "#3c5a50"}"${on ? ' style="filter:drop-shadow(0 0 6px #66ed9c)"' : ""}/>` +
-      `<text x="${x + 36}" y="${y + 29}" font-size="17" fill="#f6e7bc">${escapeHtml(label)}</text>` +
-      `<text x="${x + 36}" y="${y + 50}" font-size="12" fill="${on ? "#a5ffc2" : "#9fb5aa"}" letter-spacing="1">${escapeHtml((status.length > 16 ? status.slice(0, 15) + "…" : status).toUpperCase())}</text>`;
+  markers.innerHTML = ""; cards.innerHTML = "";
+  let on = 0;
+  rooms.forEach((name) => {
+    const n = lastStaffing[name] || 0, spot = SHIP_SPOTS[name] || { sym: "◆", tone: "#b9e8c8" };
+    const room = lastRooms[name] || "";
+    if (n > 0) on++;
+    if (n > 0 && SHIP_SPOTS[name]) {
+      const m = document.createElement("div");
+      m.className = "ship-marker";
+      m.style.cssText = `left:${spot.x}%;top:${spot.y}%;--tone:${spot.tone}`;
+      m.innerHTML = `${spot.sym} ${escapeHtml(name)}${n > 1 ? ` ×${n}` : ""}<small>${escapeHtml(room || "room not set")}</small>`;
+      markers.appendChild(m);
+    }
+    const c = document.createElement("div");
+    c.className = "room-card" + (n > 0 ? " on" : "");
+    c.style.setProperty("--tone", spot.tone);
+    const required = FIXED_SECTIONS.includes(name) ? " · required" : "";
+    c.innerHTML = `<strong>${spot.sym} ${escapeHtml(name)}</strong><small>${n > 0 ? `${escapeHtml(room || "room not set")} · CONNECTED${n > 1 ? ` ×${n}` : ""}` : "NO TERMINAL"}${required}</small>`;
+    cards.appendChild(c);
   });
-  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  svg.innerHTML = out;
+  document.getElementById("deckCount").textContent = `${on} / ${rooms.length}`;
 }
 
 function renderPresetSections() {
@@ -240,18 +257,25 @@ socket.on("lobby:update", ({ phase, players, sections, sectionStaffing, sectionR
   $("#startPanel").hidden = !inLobby;
   $("#progressPanel").hidden = inLobby;
 
+  // Crew: each player's avatar (their colour is kept for the whole night)
+  // with the name under it. Never anything about roles.
   const list = $("#playerList");
   list.innerHTML = "";
+  $("#crewCount").textContent = players.length ? `${players.length} joined` : "";
+  if (!players.length) list.innerHTML = '<p class="hint">Players appear here as they join at any screen.</p>';
   players.forEach((p) => {
-    const li = document.createElement("li");
-    const span = document.createElement("span");
+    const li = document.createElement("figure");
+    li.className = "crew-card" + (p.alive ? "" : " out");
+    const pic = document.createElement("img");
+    pic.src = `art/crew/crew-${p.avatar || "cream"}.webp`; pic.alt = "";
+    const span = document.createElement("figcaption");
     span.textContent = p.name;
     const pill = document.createElement("span");
     pill.className = `pill ${p.alive ? "alive" : "dead"}`;
     pill.innerHTML = `<span class="dot"></span>${p.alive ? "in" : "out"}`;
+    li.appendChild(pic);
     const resetBtn = document.createElement("button");
     resetBtn.textContent = "Reset PIN";
-    resetBtn.style.marginLeft = "8px";
     resetBtn.addEventListener("click", () => {
       socket.emit("host:resetPlayerPin", { playerId: p.id }, (res) => {
         if (res && res.ok) alert(`New PIN for ${res.name}: ${res.pin}\n(Tell them privately.)`);
@@ -300,7 +324,8 @@ socket.on("progress:update", (payload) => {
   });
 });
 
-socket.on("sabotage:started", ({ label, deadline, needs, section }) => {
+socket.on("sabotage:started", ({ kind, label, deadline, needs, section }) => {
+  if (window.SFX) { if (kind === "critical") SFX.alarm(true); else SFX.lightsOut(); }
   $("#sabotageTitle").textContent = "Sabotage: " + label;
   $("#sabotageNeed").textContent = `Fix at ${section} — needs ${needs} player${needs > 1 ? "s" : ""} there.`;
   runCountdown($("#sabotageCountdown"), deadline);
@@ -310,9 +335,10 @@ socket.on("sabotage:holdProgress", ({ elapsedMs, neededMs, reset }) => {
   const pct = Math.min(100, Math.round((elapsedMs / neededMs) * 100));
   $("#sabotageNeed").textContent = reset ? "Someone let go — holding has to start over." : (pct > 0 ? `Holding steady… ${pct}%` : $("#sabotageNeed").textContent);
 });
-socket.on("sabotage:resolved", () => hide($("#sabotagePanel")));
+socket.on("sabotage:resolved", () => { hide($("#sabotagePanel")); if (window.SFX) { SFX.alarm(false); SFX.powerUp(); } });
 
 socket.on("meeting:started", ({ calledBy, deadline }) => {
+  if (window.SFX) SFX.siren();
   $("#meetingTitle").textContent = "🚨 " + (calledBy || "Red Alert");
   $("#meetingSub").textContent = "Gathering…";
   runCountdown($("#meetingCountdown"), deadline);
@@ -327,6 +353,7 @@ socket.on("meeting:phase", (payload) => {
 socket.on("meeting:ended", () => hide($("#meetingPanel")));
 
 socket.on("game:ended", ({ winner, reason, cause, reveal }) => {
+  if (window.SFX) { SFX.alarm(false); SFX.win(winner === "crew"); }
   $("#gameoverTitle").textContent = winner === "crew" ? "Crew Wins" : "Imposter Wins";
   if (window.Ending) Ending.render($("#gameoverScene"), { winner, cause });
   $("#gameoverReason").textContent = reason || "";

@@ -101,7 +101,7 @@ run(async () => {
     const rad = wh.w * 0.35, at = (deg) => [wh.x + Math.sin(deg * Math.PI / 180) * rad, wh.y - Math.cos(deg * Math.PI / 180) * rad];
     let phi = 0;
     await touch("touchStart", ...at(phi));
-    const end = Date.now() + 12000;
+    const end = Date.now() + 20000;
     let steady = false;
     while (Date.now() < end) {
       const s = await f.evaluate(() => ({ psi: Math.round(angle / 3), target, done }));

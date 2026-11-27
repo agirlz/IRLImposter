@@ -93,3 +93,35 @@
 .painted .deck{ display: block; width: 100%; height: auto; margin-top: 8px; border-radius: 16px; background: #12312a;
   border: 4px solid #c2ac80; box-shadow: inset 0 3px 10px rgba(0,0,0,0.6); }
 .painted .deck text{ font-family: var(--display); }
+
+/* ---- Host: ship map (sections light up on the hull) ---- */
+.painted .panel h2 .count{ float: right; font-size: 14px; color: #1f8a52; letter-spacing: 0.06em; }
+.painted .ship-map{ position: relative; aspect-ratio: 1; margin-top: 6px; overflow: hidden; border-radius: 18px; border: 5px solid #806a4d;
+  background: radial-gradient(ellipse, #174d38, #061e17 75%); box-shadow: inset 0 3px 12px rgba(0,0,0,0.6); }
+.painted .ship-map::before{ content: ""; position: absolute; inset: 0;
+  background: repeating-linear-gradient(0deg, transparent 0 29px, #93ffb208 30px), repeating-linear-gradient(90deg, transparent 0 29px, #93ffb208 30px); }
+.painted .ship-art{ position: absolute; left: 8%; right: 8%; top: 5%; bottom: 10%; width: 84%; height: 85%; object-fit: contain; opacity: 0.7; filter: saturate(0.6); }
+.painted .ship-marker{ position: absolute; transform: translate(-50%, -50%); padding: 5px 8px; border-radius: 8px; border: 2px solid var(--tone);
+  background: rgba(7,35,29,0.92); color: #e9ffe9; text-align: center; white-space: nowrap;
+  font: 400 clamp(10px, 2.9vw, 14px) var(--display); letter-spacing: 0.03em; box-shadow: 0 0 16px color-mix(in srgb, var(--tone) 40%, transparent);
+  animation: shipArrive 0.45s ease-out; }
+.painted .ship-marker small{ display: block; margin-top: 2px; font: 800 clamp(9px, 2.4vw, 11px) var(--body); color: #bbd5bc; }
+.painted .map-caption{ position: absolute; bottom: 3%; width: 100%; text-align: center; font: 400 10px var(--display); letter-spacing: 0.2em; text-transform: uppercase; color: #96caa7; }
+.painted .room-cards{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.painted .room-card{ padding: 8px 10px; border-radius: 10px; border: 2px solid #839d80; background: #153a30; color: #d6ddc0; min-width: 0; }
+.painted .room-card strong{ display: block; font: 400 14px var(--display); letter-spacing: 0.03em; }
+.painted .room-card small{ display: block; margin-top: 2px; font: 800 10.5px var(--body); color: #9fb5aa; overflow-wrap: anywhere; }
+.painted .room-card.on{ border-color: var(--tone); box-shadow: inset 4px 0 var(--tone); }
+.painted .room-card.on small{ color: #a5ffc2; }
+
+/* ---- Host: crew roster with avatars ---- */
+.painted .crew-grid{ display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; margin-top: 8px; }
+.painted .crew-card{ margin: 0; min-width: 0; padding: 8px 4px; text-align: center; border-radius: 14px; background: #183c32; border: 2px solid #456956;
+  color: #f4e5bf; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: shipArrive 0.4s ease-out; }
+.painted .crew-card img{ height: 80px; width: auto; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.45)); }
+.painted .crew-card figcaption{ font: 400 16px var(--display); letter-spacing: 0.02em; overflow-wrap: anywhere; }
+.painted .crew-card.out img{ filter: grayscale(1) brightness(0.6); }
+.painted .crew-card .pill{ font-size: 10px; }
+.painted .crew-card button{ min-height: 34px !important; font-size: 11px !important; padding: 0 4px 2px !important; border-width: 9px 10px !important; }
+@keyframes shipArrive{ from{ opacity: 0; filter: brightness(1.7); } to{ opacity: 1; filter: brightness(1); } }
+@media (prefers-reduced-motion: reduce){ .painted .ship-marker, .painted .crew-card{ animation: none; } }

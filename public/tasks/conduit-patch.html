@@ -13,6 +13,7 @@
 </style>
 </head>
 <body>
+<script src="../sfx.js"></script>
 <script src="../retro.js"></script>
 <script src="../retro-board.js"></script>
 <script>
@@ -51,7 +52,9 @@
     try{ var AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC(); }catch(e){ audioCtx = null; }
     return audioCtx;
   }
+  window.SFX_OWN_FINISH = true; // it plays its own completion fanfare
   function beep(f0, f1, dur, type, peak){
+    if (window.SFX){ SFX.tone(f0, dur, { to: f1 !== f0 ? f1 : undefined, type: type, gain: peak }); return; }
     var ctx = ensureAudio(); if (!ctx) return;
     if (ctx.state === "suspended") ctx.resume();
     var osc = ctx.createOscillator(), gain = ctx.createGain(), now = ctx.currentTime;

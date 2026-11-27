@@ -47,17 +47,23 @@
       <span class="pill" id="phasePill"><span class="dot"></span><span id="phaseText">Lobby</span></span>
     </div>
     <p class="hint mt" id="joinHint"></p>
+    <button id="soundToggle" class="block mt">🔊 Sound: On</button>
   </section>
 
   <section class="panel" id="deckPanel">
-    <h2>Ship stations</h2>
-    <svg class="deck" id="deck" role="img" aria-label="Rooms and whether each has a terminal connected"></svg>
-    <p class="hint">A lit room has a terminal connected. This shows the stations, not where players are.</p>
+    <h2>Ship sections <span class="count" id="deckCount"></span></h2>
+    <div class="ship-map" id="shipMap" role="img" aria-label="Which ship sections have a terminal connected">
+      <img class="ship-art" src="art/ending/ship.webp" alt="">
+      <div id="shipMarkers"></div>
+      <div class="map-caption">Terminal network · live</div>
+    </div>
+    <div class="room-cards" id="roomCards"></div>
+    <p class="hint">A section lights up on the ship when a terminal is connected there. It shows the stations, never where players are.</p>
   </section>
 
   <section class="panel" id="lobbyPanel">
-    <h2>Players</h2>
-    <ul class="player-list" id="playerList"></ul>
+    <h2>Crew <span class="count" id="crewCount"></span></h2>
+    <div class="crew-grid" id="playerList"></div>
   </section>
 
   <section class="panel" id="serverCodePanel" hidden>
@@ -127,6 +133,7 @@
 <script src="online-host.js"></script>
 <script src="client-common.js"></script>
 <script src="ending.js"></script>
+<script src="sfx.js"></script>
 <script src="host.js"></script>
 </body>
 </html>

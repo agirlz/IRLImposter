@@ -189,10 +189,21 @@ function attach(io, options) {
     return !!p && p.cause !== "ejected";
   }
 
+  // Each player gets one of six avatar colours when they join and keeps it
+  // (across resets too). The least-used colour goes next, so the first six
+  // players are all different. Never tied to role.
+  const AVATAR_COLORS = ["coral", "gold", "teal", "blue", "violet", "cream"];
+  function nextAvatar() {
+    const used = AVATAR_COLORS.map((c) => [...game.players.values()].filter((p) => p.avatar === c).length);
+    const min = Math.min(...used);
+    return AVATAR_COLORS[used.indexOf(min)];
+  }
+
   function publicPlayerList() {
     return [...game.players.values()].map((p) => ({
       id: p.id,
       name: p.name,
+      avatar: p.avatar,
       alive: p.alive,
       cause: p.cause,
     }));
@@ -644,7 +655,7 @@ function attach(io, options) {
   function resetGame() {
     // Same name, same PIN — a player only gets a new one if they leave the
     // roster and register again from scratch (a new registration = a new id).
-    const keep = [...game.players.values()].map((p) => ({ id: p.id, name: p.name, pin: p.pin }));
+    const keep = [...game.players.values()].map((p) => ({ id: p.id, name: p.name, pin: p.pin, avatar: p.avatar }));
     const sections = game.sections;
     game = freshGame(sections);
     for (const p of keep) {
@@ -652,6 +663,7 @@ function attach(io, options) {
         id: p.id,
         name: p.name,
         pin: p.pin,
+        avatar: p.avatar,
         role: null,
         alive: true,
         cause: null,
@@ -872,10 +884,12 @@ function attach(io, options) {
       }
       const id = newId();
       const pin = makeUniquePin();
+      const avatar = nextAvatar();
       game.players.set(id, {
         id,
         name,
         pin,
+        avatar,
         role: null,
         alive: true,
         cause: null,

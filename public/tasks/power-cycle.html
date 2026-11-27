@@ -14,6 +14,7 @@
 </style>
 </head>
 <body>
+<script src="../sfx.js"></script>
 <script src="../retro.js"></script>
 <script src="../retro-board.js"></script>
 <script>
@@ -52,6 +53,7 @@
     fill.setAttribute("stroke-dasharray", (C * charge / 100).toFixed(1) + " " + C);
     fill.style.opacity = charge > 0.5 ? 1 : 0; // a zero-length round cap still draws a dot
     pctText.textContent = Math.round(charge) + "%";
+    if (window.SFX) SFX.charge(charge / 100, holding);
     if (charge >= 100){ complete(); return; }
     requestAnimationFrame(frame);
   }
@@ -74,6 +76,7 @@
 
   function complete(){
     done = true; holding = false; btn.classList.remove("pressed"); btn.disabled = true;
+    if (window.SFX) SFX.charge(0, false);
     label.textContent = "Charged";
     Retro.finish("power-cycle", "Charge complete");
   }

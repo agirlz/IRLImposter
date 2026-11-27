@@ -53,6 +53,8 @@ function onGameEvent(name, handler) {
   });
 }
 
+if (window.SFX) SFX.hum(!STANDALONE && !window.IRL_DEMO);
+
 const state = {
   phase: "lobby",
   players: [],
@@ -169,10 +171,12 @@ function showPlacementCountdown() {
   let n = 5;
   $("#placementCount").textContent = n;
   show($("#overlay-placement"));
+  if (window.SFX) SFX.tick(n);
   try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
   clearInterval(placementTimer);
   placementTimer = setInterval(() => {
     n--;
+    if (window.SFX) SFX.tick(n);
     if (n <= 0) { clearInterval(placementTimer); hide($("#overlay-placement")); return; }
     $("#placementCount").textContent = n;
   }, 1000);
@@ -407,18 +411,7 @@ $("#roomSkipBtn").addEventListener("click", () => {
 let audioCtx = null;
 function pressFeedback() {
   if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) {} }
-  try {
-    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-    const o = audioCtx.createOscillator();
-    const g = audioCtx.createGain();
-    o.type = "square";
-    o.frequency.value = 880;
-    g.gain.value = 0.05;
-    o.connect(g).connect(audioCtx.destination);
-    o.start();
-    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.08);
-    o.stop(audioCtx.currentTime + 0.09);
-  } catch (e) {}
+  if (window.SFX) SFX.click();
 }
 
 // Builds a 4x3 keypad into `container` and renders PIN dots into
@@ -465,6 +458,7 @@ function buildKeypad(container, dotsContainer, onComplete) {
   return {
     reset() { buffer = ""; renderDots(); },
     shakeError() {
+      if (window.SFX) SFX.error();
       if (!dotsContainer) return;
       dotsContainer.classList.add("error");
       setTimeout(() => dotsContainer.classList.remove("error"), 350);
@@ -902,6 +896,7 @@ function doJoin() {
       $("#pinRevealName").textContent = res.name;
       $("#pinRevealValue").textContent = res.pin;
       show($("#overlay-pinReveal"));
+      if (window.SFX) SFX.chime();
     } else {
       $("#joinError").textContent = (res && res.message) || "Couldn't join.";
     }
@@ -1374,6 +1369,10 @@ function maybeRefreshDashboard() {
 }
 $("#dashboardBtn").addEventListener("click", () => { renderDashboard(); show($("#overlay-dashboard")); });
 $("#dashboardCloseBtn").addEventListener("click", () => hide($("#overlay-dashboard")));
+// Sound on/off for this device (the hum, alarms and every effect).
+function renderSoundToggle() { $("#soundToggle").textContent = window.SFX && SFX.muted() ? "🔇 Sound: Off" : "🔊 Sound: On"; }
+$("#soundToggle").addEventListener("click", () => { if (window.SFX) SFX.setMuted(!SFX.muted()); renderSoundToggle(); });
+renderSoundToggle();
 
 // ---------------------------------------------------------------------------
 // Sabotage corner badge — a persistent "something's wrong" indicator shown
@@ -1486,12 +1485,14 @@ function renderSabotageConsole() {
           pointer = e.pointerId;
           try { pad.setPointerCapture(e.pointerId); } catch (err) {}
           pad.classList.add("down");
+          if (window.SFX) SFX.scan(true);
           send(true);
         });
         const release = (e) => {
           if (pointer === null || (e && e.pointerId !== undefined && e.pointerId !== pointer)) return;
           pointer = null;
           pad.classList.remove("down");
+          if (window.SFX && !document.querySelector(".fp-pad.down")) SFX.scan(false);
           send(false);
         };
         pad.addEventListener("pointerup", release);
@@ -1875,6 +1876,11 @@ onGameEvent("progress:update", (payload) => {
 });
 
 onGameEvent("sabotage:started", (payload) => {
+  // Every screen in the house hears it: the Reactor klaxon until it's fixed,
+  // or the power dying for Lights Out.
+  if (window.SFX && !(state.sabotage && state.sabotage.kind === payload.kind)) {
+    if (payload.kind === "critical") SFX.alarm(true); else SFX.lightsOut();
+  }
   state.sabotage = payload;
   state.sabotageSlots = [];
   state.sabotageHoldProgress = null;
@@ -1905,6 +1911,7 @@ function clearSabotage() {
   // else, a player logged in and mid-task must not get silently bounced
   // back to re-enter their PIN just because a sabotage somewhere else in
   // the house got fixed or timed out.
+  if (window.SFX && state.sabotage) { SFX.alarm(false); SFX.scan(false); if (state.phase !== "ended") SFX.powerUp(); }
   const wasShowingConsole = state.view === "sabotageConsole";
   const wasBlackedOut = !!(state.sabotage && state.sabotage.kind === "minor" && state.sabotage.section !== section);
   state.sabotage = null;
@@ -1920,6 +1927,7 @@ function clearSabotage() {
 onGameEvent("sabotage:resolved", clearSabotage);
 
 onGameEvent("meeting:started", (payload) => {
+  if (window.SFX) SFX.siren();
   state.phase = "meeting";
   state.meeting = { calledBy: payload.calledBy, phase: payload.phase || "gather", deadline: payload.deadline };
   state.votedIds = new Set();
@@ -1961,6 +1969,7 @@ onGameEvent("meeting:ended", () => {
 });
 
 onGameEvent("game:ended", (payload) => {
+  if (window.SFX) { SFX.alarm(false); SFX.win(payload.winner === "crew"); }
   state.phase = "ended";
   state.gameOver = payload;
   clearSabotage();

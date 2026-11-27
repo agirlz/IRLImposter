@@ -51,6 +51,7 @@
       if (!core.isConnected || frame >= 5) return;
       frame++;
       core.src = srcs[frame];
+      if (window.SFX) SFX.crack(frame);
       if (frame < 5) setTimeout(next, HOLDS[frame]);
     }
   }
@@ -68,6 +69,7 @@
     el.className = "end-wrap " + (s.good ? "good" : "bad");
     el.innerHTML = '<div class="end-plate">' + s.plate + "</div>" + scene + '<div class="end-status">' + s.status + "</div>";
     if (cause === "meltdown") playReactor(el);
+    if (cause === "ejected" && window.SFX) SFX.whoosh();
   }
 
   window.Ending = { render: render };

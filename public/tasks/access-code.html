@@ -81,6 +81,7 @@
   </div>
   <div class="stamp"><div></div></div>
 </div>
+<script src="../sfx.js"></script>
 <script src="../retro.js"></script>
 <script>
   // Same rules as before: memorize a 4-digit code for 3.2s, then type it on
@@ -166,6 +167,7 @@
         Retro.finish("access-code", "Access granted");
       } else {
         setStatus("Access denied", true);
+        if (window.SFX) SFX.error();
         setTimeout(newCode, 900);
       }
     }

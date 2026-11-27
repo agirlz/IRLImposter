@@ -31,6 +31,7 @@
 
   // Stamp + tell the station (same message every task sends).
   function finish(task, text) {
+    if (window.SFX && !window.SFX_OWN_FINISH) SFX.success();
     var lamp = document.querySelector(".status-lamp");
     if (lamp) lamp.classList.add("on");
     var stamp = document.querySelector(".stamp");
