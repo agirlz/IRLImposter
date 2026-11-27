@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en" class="retro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IRL Imposter — Screen deck</title>
+<link rel="stylesheet" href="retro.css">
+<style>
+  /* Every page, game and animation in one flip-through deck. Each slide is
+     the real page in a phone-sized frame: station screens are staged with
+     ?demo=… (no game, nothing saved), tasks are fully playable. */
+  *{ box-sizing: border-box; }
+  html, body{ height: 100%; margin: 0; }
+  body{ display: flex; flex-direction: column; overflow: hidden; color: #f6e7bc; font-family: var(--body);
+    background: radial-gradient(ellipse 140% 100% at 50% 50%, transparent 55%, rgba(0,0,0,0.5)), url(art/wall/metal-wall.webp) center top / 420px repeat, #1d5446; }
+  header{ flex: none; display: flex; align-items: center; gap: 8px; padding: 8px 10px 4px; }
+  header a, header button{ font: 400 13px var(--display); letter-spacing: 0.06em; text-transform: uppercase; color: #183634; text-decoration: none; cursor: pointer;
+    padding: 2px 10px 4px; border-style: solid; border-width: 10px 12px; background: none; border-image: url(art/keypad/key-cream-normal.webp) 62 70 fill / 10px 12px stretch; }
+  header .title{ flex: 1; min-width: 0; text-align: center; }
+  header .title b{ display: block; color: #f6e7bc; text-shadow: 0 2px 0 rgba(6,24,20,0.7); font: 400 18px/1.1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  header .title small{ font: 800 11px var(--body); color: #cfe8d9; }
+  main{ flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 4px 6px; touch-action: pan-y; }
+  .phone{ position: relative; flex: none; border-radius: 26px; padding: 8px; background: #0d1f1b; border: 3px solid #b9a278;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.55), inset 0 0 0 2px #000; }
+  .phone .screen{ position: relative; width: 390px; height: 844px; transform-origin: 0 0; border-radius: 18px; overflow: hidden; background: #12312a; }
+  .phone iframe{ width: 390px; height: 844px; border: 0; display: block; background: #12312a; }
+  .about{ flex: none; text-align: center; padding: 2px 14px; font: 800 13px/1.35 var(--body); color: #e8f2ec; min-height: 2.7em; }
+  nav{ flex: none; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; padding: 4px 10px calc(10px + env(safe-area-inset-bottom)); max-width: 520px; width: 100%; margin: 0 auto; }
+  nav button{ min-height: 48px; font: 400 16px var(--display); letter-spacing: 0.05em; text-transform: uppercase; color: #183634; cursor: pointer; background: none;
+    border-style: solid; border-width: 13px 15px; border-image: url(art/keypad/key-cream-normal.webp) 62 70 fill / 13px 15px stretch; padding: 0 4px 3px; }
+  nav button:active{ border-image-source: url(art/keypad/key-cream-pressed.webp); padding: 3px 4px 0; }
+  nav #next{ border-image-source: url(art/keypad/key-yellow-normal.webp); }
+  nav #next:active{ border-image-source: url(art/keypad/key-yellow-pressed.webp); }
+  nav #replay{ border-image-source: url(art/keypad/key-green-normal.webp); }
+  /* The list of every slide */
+  #list{ position: fixed; inset: 0; z-index: 10; background: rgba(6,24,20,0.92); overflow-y: auto; padding: 14px 12px 30px; }
+  #list[hidden]{ display: none; }
+  #list h2{ margin: 14px 4px 6px; font: 400 14px var(--display); letter-spacing: 0.14em; text-transform: uppercase; color: #ffd468; }
+  #list .items{ display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+  #list button{ text-align: left; cursor: pointer; padding: 8px 10px; border-radius: 10px; border: 2px solid #b9a278; background: #e9dcbd; color: #183634; font: 800 13px var(--body); }
+  #list button.on{ background: #ffd468; }
+  #list .close{ position: sticky; top: 0; float: right; z-index: 1; border-color: #183634; background: #f6e7bc; font: 400 14px var(--display); text-transform: uppercase; }
+</style>
+</head>
+<body>
+<header>
+  <a href="station.html?standalone=1" aria-label="Back to Learn to Play">← Back</a>
+  <div class="title"><b id="slideTitle">Screen deck</b><small id="slideCount"></small></div>
+  <button id="listBtn" aria-haspopup="dialog">All</button>
+</header>
+<main id="stage"><div class="phone" id="phone"><div class="screen" id="screen"><iframe id="frame" title="Screen"></iframe></div></div></main>
+<div class="about" id="slideAbout"></div>
+<nav>
+  <button id="prev" aria-label="Previous screen">← Prev</button>
+  <button id="replay" aria-label="Replay this screen">Replay</button>
+  <button id="next" aria-label="Next screen">Next →</button>
+</nav>
+<div id="list" role="dialog" aria-label="All screens" hidden></div>
+
+<script>
+  var S = "station.html?demo=";
+  var DECK = [
+    ["Front door", [
+      ["Home", "index.html", "The landing page: join a game, host one, or learn to play."],
+      ["Learn to Play", "station.html?standalone=1", "The no-game screen with the tutorial and practice games."],
+      ["Tutorial", S + "tutorial", "All 13 slides. Swipe or use Back/Next inside."],
+      ["Practice games", S + "practice", "Free play. Tap any game to try it."],
+      ["Host dashboard", "host.html?demo=1", "The host's control screen in the lobby (demo room, nothing connects)."],
+    ]],
+    ["Setting up screens", [
+      ["Room code", S + "room-code", "Online: a screen asks for the host's 4-letter code."],
+      ["Setup: first screen", S + "setup-first", "The first screen always gets Electrical, then one tap for its room."],
+      ["Setup: later screen", S + "setup-later", "Taken rooms gray out; once Electrical and Reactor are covered, other sections can be picked."],
+    ]],
+    ["Joining", [
+      ["Join", S + "join", "Type a name at any screen."],
+      ["Your PIN", S + "pin-reveal", "Each player gets a 3-digit PIN for the night."],
+      ["Lobby", S + "lobby", "Who's in, and tonight's rooms."],
+    ]],
+    ["The round", [
+      ["Start countdown", S + "start-countdown", "When the host starts: “Take this screen to…” with a 5-second count."],
+      ["PIN login", S + "login", "Every screen's resting state during a round."],
+      ["Role: hidden", S + "role-hidden", "Nobody sees a role until they press and hold."],
+      ["Role: Crewmate", S + "role-crew", "Held: the Crewmate reveal."],
+      ["Role: Imposter", S + "role-imposter", "Held: the Imposter reveal."],
+      ["Task at a station", S + "task", "A task inside the station screen (playable)."],
+      ["Wrong station", S + "next-assignment", "Your orders send you elsewhere, with the real room named."],
+      ["All done", S + "all-done", "Every task finished."],
+      ["Private: Crewmate", S + "private-crew", "Private (hold) shows your role."],
+      ["Private: Imposter", S + "private-imposter", "The Imposter also gets Sabotage."],
+      ["Sabotage picker", S + "sabotage-picker", "Lights Out or Reactor Meltdown."],
+      ["Dashboard", S + "dashboard", "Read-only progress anyone can check."],
+    ]],
+    ["Games (playable)", [
+      ["Conduit Patch", "tasks/conduit-patch.html?room=Kitchen", "Drag each plug to its matching port. The cables are simulated ropes."],
+      ["Power Cycle", "tasks/power-cycle.html?room=Kitchen", "Hold the yellow key until the capacitor is full."],
+      ["Sequence Lock", "tasks/sequence-lock.html?room=Kitchen", "Watch the pattern, then repeat it."],
+      ["Valve Dial", "tasks/steady-hand.html?room=Kitchen", "Turn the wheel into the green zone and hold it."],
+      ["Access Code", "tasks/access-code.html?room=Kitchen", "Memorize the code, then type it."],
+    ]],
+    ["Sabotage", [
+      ["Lights Out", S + "lights-out", "Every other screen goes dark."],
+      ["Lights Out fix", S + "lights-fix", "At Electrical: sign in, then hold the pad."],
+      ["Reactor: sign in", S + "reactor-signin", "Two officers sign in, one on each pad."],
+      ["Reactor: ready", S + "reactor-ready", "Both signed in, waiting to press."],
+      ["Reactor: holding", S + "reactor-holding", "Both holding: the meter fills (loops here)."],
+      ["Reactor elsewhere", S + "reactor-elsewhere", "Other screens keep working, with the warning badge."],
+    ]],
+    ["Meetings", [
+      ["Red Alert", S + "red-alert", "Gather, declare who's dead, talk."],
+      ["Vote", S + "vote", "Tap your name, enter your PIN, pick someone or Skip."],
+      ["Results", S + "results", "Who was ejected."],
+    ]],
+    ["Endings", [
+      ["Crew: all tasks", S + "end-tasks", "The ship's systems come back online."],
+      ["Crew: Imposter ejected", S + "end-ejected", "The Imposter drifts off into space."],
+      ["Imposter: crew overrun", S + "end-parity", "Stand-in art until the crew-overrun picture arrives."],
+      ["Imposter: meltdown", S + "end-meltdown", "The reactor cracks, six painted frames."],
+    ]],
+  ];
+  var slides = [];
+  DECK.forEach(function (g) { g[1].forEach(function (s) { slides.push({ group: g[0], title: s[0], src: s[1], about: s[2] }); }); });
+
+  var i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  var frame = document.getElementById("frame");
+  function show(n) {
+    i = (n + slides.length) % slides.length;
+    var s = slides[i];
+    frame.src = s.src;
+    document.getElementById("slideTitle").textContent = s.title;
+    document.getElementById("slideCount").textContent = s.group + " · " + (i + 1) + " of " + slides.length;
+    document.getElementById("slideAbout").textContent = s.about;
+    history.replaceState(null, "", "#" + (i + 1));
+  }
+  // Fit the 390x844 phone into whatever space is left.
+  function fit() {
+    var stage = document.getElementById("stage"), screen = document.getElementById("screen"), phone = document.getElementById("phone");
+    var k = Math.min((stage.clientWidth - 30) / 390, (stage.clientHeight - 24) / 844, 1);
+    screen.style.transform = "scale(" + k + ")";
+    phone.style.width = 390 * k + 16 + 6 + "px";
+    phone.style.height = 844 * k + 16 + 6 + "px";
+  }
+  addEventListener("resize", fit);
+  document.getElementById("prev").onclick = function () { show(i - 1); };
+  document.getElementById("next").onclick = function () { show(i + 1); };
+  document.getElementById("replay").onclick = function () { frame.src = "about:blank"; setTimeout(function () { frame.src = slides[i].src; }, 30); };
+  addEventListener("keydown", function (e) {
+    if (e.key === "ArrowRight") show(i + 1);
+    else if (e.key === "ArrowLeft") show(i - 1);
+    else if (e.key === "Escape") document.getElementById("list").hidden = true;
+  });
+  // Swipe on the space around the phone (the phone itself stays playable).
+  var sx = null, sy = 0;
+  var stage = document.getElementById("stage");
+  stage.addEventListener("pointerdown", function (e) { if (e.target === stage) { sx = e.clientX; sy = e.clientY; } });
+  stage.addEventListener("pointerup", function (e) {
+    if (sx === null) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.4) show(i + (dx < 0 ? 1 : -1));
+  });
+
+  // The "All" list: every slide by group.
+  var list = document.getElementById("list");
+  function buildList() {
+    var html = '<button class="close" id="listClose">Close</button>';
+    var n = 0;
+    DECK.forEach(function (g) {
+      html += "<h2>" + g[0] + '</h2><div class="items">';
+      g[1].forEach(function (s) { html += '<button data-n="' + n + '"' + (n === i ? ' class="on"' : "") + ">" + (n + 1) + ". " + s[0] + "</button>"; n++; });
+      html += "</div>";
+    });
+    list.innerHTML = html;
+    list.querySelector("#listClose").onclick = function () { list.hidden = true; };
+    list.querySelectorAll("[data-n]").forEach(function (b) { b.onclick = function () { list.hidden = true; show(+b.dataset.n); }; });
+  }
+  document.getElementById("listBtn").onclick = function () { buildList(); list.hidden = false; };
+
+  fit();
+  show(i);
+</script>
+</body>
+</html>

@@ -201,7 +201,26 @@
 
   // The page's way in. Host pages pass { host: true }, which (online) starts
   // the game itself in this tab via online-host.js.
+  // ?demo=… (the screen deck): a socket that goes nowhere. Pages draw a
+  // staged screen from made-up data and never join or host a real game.
+  function DemoSocket() {
+    this.online = true;
+    this.room = "DEMO";
+    this.connected = false;
+    this.needsRoom = false;
+    this.io = { engine: { close: function () {} } };
+  }
+  DemoSocket.prototype.on = function () {};
+  DemoSocket.prototype.off = function () {};
+  DemoSocket.prototype.joinRoom = function () {};
+  DemoSocket.prototype.emit = function (ev, payload, ack) {
+    if (typeof payload === "function") ack = payload;
+    if (typeof ack === "function") setTimeout(function () { ack({ ok: false, message: "This is a demo screen." }); }, 0);
+  };
+  window.IRL_DEMO = !!params.get("demo");
+
   window.connectGame = function (opts) {
+    if (window.IRL_DEMO) return new DemoSocket();
     if (!online) return window.io();
     if (opts && opts.host) return window.IRLOnlineHost.start();
     return new OnlineSocket();

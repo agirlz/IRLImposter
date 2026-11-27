@@ -497,6 +497,7 @@ function render() {
   $("#changeSectionBtn").hidden = !canSetUp;
 
   if (STANDALONE) {
+    show($("#deckBtn"));
     hide($("#fixedActions"));
     hide($("#sabotageBanner"));
     hide($("#overlay-redalert"));

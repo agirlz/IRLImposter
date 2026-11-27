@@ -290,3 +290,11 @@
   border-image: url(art/valve/03-title-plate.webp) 60 80 fill / 14px 22px stretch; font: 400 28px var(--display) !important; text-shadow: 0 3px 0 rgba(6,24,20,0.6); }
 .ps #gameOverTitle.crew{ color: #a9ffc4 !important; }
 .ps #gameOverTitle.impostor{ color: #ffb08a !important; }
+
+/* Learn to Play: a small, quiet link to the screen deck in the bottom corner */
+.ps .deck-btn{ position: fixed; left: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 20; padding: 5px 10px; border-radius: 10px;
+  background: rgba(8,26,22,0.6); border: 1px solid rgba(185,162,120,0.6); color: #cfe8d9; font: 800 11px var(--body); letter-spacing: 0.04em; text-decoration: none; opacity: 0.75; }
+.ps .deck-btn:active{ opacity: 1; }
+
+/* The wall fills the whole screen even when the page content is short. */
+.ps body{ min-height: 100vh; min-height: 100dvh; }
