@@ -316,8 +316,51 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+// ---- Player PIN length (before anyone joins) ----
+let pinLength = 3, playerCount = 0;
+function renderPinChoice() {
+  $("#pin3Btn").classList.toggle("primary", pinLength === 3);
+  $("#pin1Btn").classList.toggle("primary", pinLength === 1);
+  const locked = playerCount > 0;
+  $("#pin3Btn").disabled = locked && pinLength !== 3;
+  $("#pin1Btn").disabled = locked && pinLength !== 1;
+  $("#pinHint").textContent = locked
+    ? "Locked once players have joined. Reset the game to change it."
+    : pinLength === 1 ? "Quick to type, up to 10 players, but easy to guess." : "Harder to guess. Recommended.";
+}
+function choosePin(n) {
+  socket.emit("host:setPinLength", { length: n }, (res) => {
+    if (res && !res.ok) $("#pinHint").textContent = res.message;
+  });
+}
+$("#pin3Btn").addEventListener("click", () => choosePin(3));
+$("#pin1Btn").addEventListener("click", () => choosePin(1));
+
+// ---- Reset game: two taps, so it can't happen by accident ----
+let resetArmed = null;
+$("#resetAllBtn").addEventListener("click", () => {
+  if (!resetArmed) {
+    $("#resetAllBtn").textContent = "Tap again to reset everything";
+    $("#resetAllBtn").classList.add("danger");
+    resetArmed = setTimeout(() => { resetArmed = null; $("#resetAllBtn").textContent = "♻ Reset game"; $("#resetAllBtn").classList.remove("danger"); }, 3000);
+    return;
+  }
+  clearTimeout(resetArmed); resetArmed = null;
+  $("#resetAllBtn").textContent = "♻ Reset game"; $("#resetAllBtn").classList.remove("danger");
+  socket.emit("host:resetAll");
+  hostPlayer = null;
+  try { localStorage.removeItem(HOST_PLAYER_KEY); } catch (e) {}
+  renderHostPlayer();
+  hide($("#gameoverPanel")); hide($("#sabotagePanel")); hide($("#meetingPanel"));
+  if (window.SFX) SFX.alarm(false);
+});
+
 let lastHostPhase = null;
-socket.on("lobby:update", ({ phase, players, sections, sectionStaffing, sectionRooms, roundSections }) => {
+socket.on("lobby:update", ({ phase, players, sections, sectionStaffing, sectionRooms, roundSections, pinLength: pl }) => {
+  if (pl) pinLength = pl;
+  playerCount = players.length;
+  $("#pinPanel").hidden = phase !== "lobby";
+  renderPinChoice();
   // A host player from an earlier game this device ran isn't in this one.
   if (hostPlayer && !players.some((p) => p.id === hostPlayer.id)) {
     hostPlayer = null;

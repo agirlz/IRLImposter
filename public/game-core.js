@@ -117,10 +117,11 @@ function attach(io, options) {
   // guess that nobody stumbles onto someone else's screen. makeUniquePin()
   // below is what actually keeps it safe to log in by PIN alone: every
   // assignment loops until it finds a code truly nobody else has.
-  const PIN_LENGTH = 3;
-  const PIN_MAX = 10 ** PIN_LENGTH; // 1000 for length 3
+  // The host can switch to 1-digit PINs (0-9) before anyone joins: quicker
+  // to type, but only 10 players can each have one and they're easy to guess.
+  let pinLength = 3;
   function makePin() {
-    return String(Math.floor(Math.random() * PIN_MAX)).padStart(PIN_LENGTH, "0");
+    return String(Math.floor(Math.random() * 10 ** pinLength)).padStart(pinLength, "0");
   }
 
   // Collision-free PIN assignment. Random PINs were fine when they were only
@@ -132,6 +133,7 @@ function attach(io, options) {
   // to run a few extra times as the roster fills up.
   function makeUniquePin() {
     const taken = new Set([...game.players.values()].map((p) => p.pin));
+    if (taken.size >= 10 ** pinLength) return null; // every PIN is in use
     let pin;
     do { pin = makePin(); } while (taken.has(pin));
     return pin;
@@ -264,6 +266,17 @@ function attach(io, options) {
   function cleanRoom(room) {
     return String(room || "").trim().slice(0, 24);
   }
+  // Two screens can't both be the Kitchen: whichever screen has a room first
+  // keeps it, and a second one claiming it is sent back to pick again.
+  function roomTakenByOther(socket, room) {
+    if (!room) return false;
+    const want = room.toLowerCase();
+    for (const other of io.sockets.sockets.values()) {
+      if (other === socket || !other.data.isStation || !other.data.section) continue;
+      if ((other.data.room || "").toLowerCase() === want) return true;
+    }
+    return false;
+  }
 
   function addTerminal(section, id) {
     if (!section) return;
@@ -321,6 +334,7 @@ function attach(io, options) {
       reactorSection: game.reactorSection,
       sectionStaffing: sectionTerminalCounts(),
       sectionRooms: publicSectionRooms(),
+      pinLength,
       roundSections: sectionsForRound(),
     };
   }
@@ -750,6 +764,25 @@ function attach(io, options) {
       resetGame();
     });
 
+    // Start completely over: end any round and clear every player (screens
+    // stay connected and keep their sections and rooms).
+    socket.on("host:resetAll", () => {
+      if (!socket.data.isHost) return;
+      const sections = game.sections;
+      game = freshGame(sections);
+      broadcastLobby();
+      io.emit("game:reset", { all: true });
+    });
+
+    socket.on("host:setPinLength", ({ length } = {}, ack) => {
+      if (!socket.data.isHost) { if (ack) ack({ ok: false, message: "Only the host can change this." }); return; }
+      const n = Number(length) === 1 ? 1 : 3;
+      if (game.players.size > 0) { if (ack) ack({ ok: false, message: "Change PIN length before anyone joins (or reset the game first)." }); return; }
+      pinLength = n;
+      broadcastLobby();
+      if (ack) ack({ ok: true, pinLength });
+    });
+
     socket.on("host:advanceMeeting", () => {
       if (!socket.data.isHost) return;
       if (game.meeting) game.meeting.deadline = Date.now();
@@ -783,6 +816,7 @@ function attach(io, options) {
       socket.data.isStation = true;
       socket.data.terminalId = terminalId ? String(terminalId) : null;
       socket.data.room = cleanRoom(room);
+      let roomTaken = null;
       // The same connection can join twice: online, a station that hears
       // the host come back AND gets its "say hello again" says hello twice,
       // and each welcome makes it join. Without this its own first entry
@@ -793,6 +827,7 @@ function attach(io, options) {
         socket.data.section = null;
       }
       dropOldConnections(socket);
+      if (roomTakenByOther(socket, socket.data.room)) { roomTaken = socket.data.room; socket.data.room = ""; }
       section = String(section || "").trim();
       const rememberedIsValid = !!section && game.sections.includes(section);
       const rememberedIsTaken = rememberedIsValid && (sectionTerminals.get(section) || new Set()).size > 0;
@@ -812,6 +847,7 @@ function attach(io, options) {
         section: socket.data.section,
         taskType: section && game.sectionTaskMap ? game.sectionTaskMap[section] : null,
         validSection: section ? game.sections.includes(section) : null,
+        roomTaken,
       });
       if (section) broadcastLobby(); // let the host see this terminal come online right away
     });
@@ -864,7 +900,12 @@ function attach(io, options) {
 
     // One tap on the terminal: which real room of the house this device is in.
     socket.on("station:setRoom", ({ room }) => {
-      socket.data.room = cleanRoom(room);
+      const wanted = cleanRoom(room);
+      if (roomTakenByOther(socket, wanted)) {
+        socket.emit("station:info", { section: socket.data.section, roomTaken: wanted });
+        return;
+      }
+      socket.data.room = wanted;
       recordRoom(socket);
       broadcastLobby();
     });
@@ -893,6 +934,10 @@ function attach(io, options) {
       }
       const id = newId();
       const pin = makeUniquePin();
+      if (!pin) {
+        if (ack) ack({ ok: false, message: `All ${10 ** pinLength} PINs are in use. The host can reset and switch to 3-digit PINs.` });
+        return;
+      }
       const avatar = nextAvatar();
       game.players.set(id, {
         id,

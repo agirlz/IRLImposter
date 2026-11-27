@@ -16,7 +16,18 @@ renderBuildStamp();
 // so this constant only drives the PIN prompts this file builds fresh in
 // JS (promptPin's confirm-it's-you overlay); the idle-login keypad's dot
 // count comes straight from station.html's markup.
-const PIN_LENGTH = 3;
+// The host picks 3-digit (default) or 1-digit PINs; lobby updates say which.
+let PIN_LENGTH = 3;
+function setPinLength(n) {
+  n = n === 1 ? 1 : 3;
+  if (n === PIN_LENGTH) return;
+  PIN_LENGTH = n;
+  const dots = document.getElementById("loginPinDots");
+  if (dots) dots.innerHTML = '<div class="pin-dot"></div>'.repeat(n);
+  loginKeypadHandle = null; // rebuilt with the new length next time it shows
+  const hint = document.querySelector("#idleLoginPanel .hint");
+  if (hint) hint.textContent = n === 1 ? "Enter your 1-digit PIN" : "Enter your 3-digit PIN";
+}
 
 const params = new URLSearchParams(location.search);
 const SECTION_STORAGE_KEY = "amongusIRL_section";
@@ -1835,6 +1846,7 @@ onGameEvent("lobby:update", (payload) => {
   if (payload.sectionRooms) state.sectionRooms = payload.sectionRooms;
   if (payload.roundSections) state.roundSections = payload.roundSections;
   if (payload.electricalSection) state.electricalSection = payload.electricalSection;
+  if (payload.pinLength) setPinLength(payload.pinLength);
   if (payload.reactorSection) state.reactorSection = payload.reactorSection;
   if (!$("#overlay-room").hidden) renderRoomPicker();
   maybeRefreshDashboard();
@@ -1858,6 +1870,18 @@ onGameEvent("lobby:update", (payload) => {
 // there's never a client-side "pick your section" step.
 onGameEvent("station:info", (payload) => {
   if (payload && payload.section && payload.section !== section) applySection(payload.section);
+  // Another screen already has the room this one asked for: forget it here
+  // and ask again, saying why.
+  if (payload && payload.roomTaken) {
+    myRoom = "";
+    localStorage.removeItem(ROOM_STORAGE_KEY);
+    applySection(section);
+    render();
+    openRoomPicker();
+    $("#setupError").textContent = `${payload.roomTaken} already has a screen. Pick this screen's room.`;
+    if (window.SFX) SFX.error();
+    return;
+  }
   render();
   maybePromptForRoom();
 });

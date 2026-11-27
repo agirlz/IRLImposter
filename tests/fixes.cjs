@@ -132,5 +132,14 @@ run(async () => {
   check("Joining twice on one connection keeps one section", again.section === first.section, `${first.section} then ${again.section}`);
   check("…and counts that terminal once", countTwice === countOnce, `${countOnce} terminals, then ${countTwice}`);
 
+  // ---- two screens can't both be the same room
+  const roomA = io(url, { reconnection: false }); await once(roomA, "lobby:update");
+  await new Promise((res) => { roomA.once("station:info", res); roomA.emit("station:join", { section: "", terminalId: "room-a", room: "Attic" }); });
+  const roomB = io(url, { reconnection: false }); await once(roomB, "lobby:update");
+  const bInfo = await new Promise((res) => { roomB.once("station:info", res); roomB.emit("station:join", { section: "", terminalId: "room-b", room: "attic" }); });
+  check("A second screen can't join as a room another screen has", bInfo.roomTaken === "attic", JSON.stringify(bInfo));
+  const bRetry = await new Promise((res) => { roomB.once("station:info", res); roomB.emit("station:setRoom", { room: "Attic" }); });
+  check("…or switch to it later", bRetry.roomTaken === "Attic", JSON.stringify(bRetry));
+
   return summary();
 }, async () => { if (browser) await browser.close(); srv.kill(); });
