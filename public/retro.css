@@ -33,7 +33,7 @@
   --body: 'Nunito', 'Segoe UI', system-ui, sans-serif;
 }
 .retro body{
-  background: radial-gradient(ellipse 700px 500px at 50% 0%, #2f5553 0%, transparent 70%), #183331;
+  background: radial-gradient(ellipse 120% 70% at 50% 0%, rgba(255,255,255,0.06), transparent 60%), radial-gradient(ellipse 140% 100% at 50% 50%, transparent 55%, rgba(0,0,0,0.45)), url(art/wall/metal-wall.webp) center top / 420px repeat, #1d5446;
   color: var(--ink);
   font-family: var(--body);
 }

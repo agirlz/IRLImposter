@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="ps">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -456,6 +456,7 @@
     #overlay-tutorial #tutorialBackBtn, #overlay-tutorial #tutorialNextBtn { min-height: 44px; }
   }
 </style>
+<link rel="stylesheet" href="station-painted.css">
 </head>
 <body>
 <button id="dashboardBtn" class="corner-btn">📋 Dashboard</button>
@@ -530,14 +531,16 @@
   </div>
 
   <section class="panel" id="sabotageConsolePanel" hidden>
-    <div id="sabotageConsoleBigIcon" hidden>☢</div>
-    <div class="row">
-      <h2 id="sabotageConsoleTitle" style="margin:0">Sabotage</h2>
-      <span class="pill dead"><span class="dot"></span><span id="sabotageConsoleCountdown">--</span></span>
+    <div class="sab-alarm" id="sabotageAlarm">
+      <img class="off" src="art/reactor/alarm-off.webp" alt="">
+      <img class="on" src="art/reactor/alarm-on.webp" alt="">
+      <div class="sab-alarm-text"><span aria-hidden="true">⚠</span> <span id="sabotageConsoleTitle">Sabotage</span></div>
     </div>
-    <div id="sabotageSlots" class="mt"></div>
-    <div class="progress-bar mt" id="sabotageHoldBarWrap" hidden><div id="sabotageHoldBar" style="width:0%"></div></div>
-    <p class="hint center mt" id="sabotageHoldHint"></p>
+    <div id="sabotageConsoleBigIcon" hidden></div>
+    <div class="sab-timer"><span id="sabotageConsoleCountdown">--</span></div>
+    <div id="sabotageSlots"></div>
+    <div class="progress-bar" id="sabotageHoldBarWrap" hidden><div id="sabotageHoldBar" style="width:0%"></div></div>
+    <p class="hint center" id="sabotageHoldHint"></p>
   </section>
 
   <section class="panel lights-out-panel" id="lightsOutPanel" hidden>

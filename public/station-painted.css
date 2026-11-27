@@ -1,0 +1,248 @@
+/* Painted Retro Explorer skin for the station (every screen a terminal
+   shows outside the task iframe). Loaded after station.html's own <style>
+   on <html class="ps">. Restyles only: ids, classes and behaviour are
+   unchanged. */
+
+.ps{ --wall: url(art/wall/metal-wall.webp); --ink: #183634; --ink-soft: #3e5a52; --cream: #f6e7bc; --rim: #b9a278; --well: #12312a; --glow: #a9ffc4;
+  --display: 'Lilita One', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif; --body: 'Nunito', 'Segoe UI', system-ui, sans-serif; }
+
+/* ---- The wall everything is mounted on ---- */
+.ps body{ background: radial-gradient(ellipse 120% 70% at 50% 0%, rgba(255,255,255,0.06), transparent 60%),
+  radial-gradient(ellipse 140% 100% at 50% 50%, transparent 55%, rgba(0,0,0,0.45)), var(--wall) center top / 420px repeat, #1d5446;
+  color: var(--ink); font-family: var(--body); }
+.ps body.themed{ border: 6px solid var(--section-color); box-shadow: inset 0 0 60px rgba(var(--section-rgb), 0.22);
+  background: radial-gradient(ellipse 120% 60% at 50% 0%, rgba(var(--section-rgb),0.18), transparent 60%),
+  radial-gradient(ellipse 140% 100% at 50% 50%, transparent 55%, rgba(0,0,0,0.45)), var(--wall) center top / 420px repeat, #1d5446; }
+
+/* ---- Header: room plaque + title plate ---- */
+.ps #eyebrow{ display: table; margin: 0 auto 6px; padding: 4px 22px; opacity: 1; color: var(--ink);
+  border-style: solid; border-width: 10px 18px; border-image: url(art/valve/04-room-plaque.webp) 46 70 fill / 10px 18px stretch;
+  font: 400 13px var(--display); letter-spacing: 0.14em; }
+/* Header height budget: the old text header was ~100px, and the task area,
+   keypad and Log Out keys are sized around that. So the title plate sits on
+   the top row beside the Dashboard key, the section pill tucks under it,
+   and the "Task Station" plaque is dropped. */
+.ps body{ padding-top: 8px; }
+.ps #eyebrow{ display: none; }
+.ps .section-row{ margin: 0 0 0 112px; max-width: none; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.ps body.themed .section-row{ margin-left: 106px; }
+.ps .section-sub{ position: relative; z-index: 1; margin: -9px auto 6px !important; }
+.ps #loggedInPanel{ max-height: calc(100vh - 186px); max-height: calc(100dvh - 186px); }
+.ps #loggedInPanel.tasking{ height: calc(100vh - 186px); height: calc(100dvh - 186px); }
+.ps .logged-actions button{ min-height: 44px !important; font-size: 15px !important; border-width: 12px 14px !important; padding: 0 6px 3px !important; }
+.ps .logout-btn.urgent{ font-size: 20px !important; }
+@media (max-height: 640px){
+  .ps #loggedInPanel{ max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); }
+  .ps #loggedInPanel.tasking{ height: calc(100vh - 170px); height: calc(100dvh - 170px); }
+  .ps .section-title{ font-size: 22px; border-width: 10px 14px; border-image-width: 10px 14px; padding: 1px 6px 3px; }
+  .ps .logged-actions button{ min-height: 40px !important; font-size: 14px !important; border-width: 11px 13px !important; }
+  .ps .logout-btn.urgent{ font-size: 18px !important; }
+  .ps #loggedInPanel:not(#overlay-tutorial *){ border-width: 18px 12px !important; border-image-width: 18px 12px !important; padding: 0 !important; }
+  .ps .task-line{ margin-bottom: 6px; }
+  .ps .section-badge{ width: 88px; height: 88px; margin: 0 auto 8px; font-size: 34px; }
+  .ps .pin-dots{ margin: 4px 0 10px; }
+  .ps .key{ height: 52px; font-size: 26px; }
+  .ps .panel:not(.lights-out-panel):not(#overlay-tutorial .panel):not(#loggedInPanel){ border-width: 20px 16px; border-image-width: 20px 16px; padding: 4px; }
+}
+.ps .section-row .section-title{ flex: 1 1 100%; }
+.ps #roomBtn, .ps #changeSectionBtn{ font-size: 12px !important; min-height: 38px !important; padding: 0 8px 3px !important; border-width: 10px 12px !important; }
+/* Sabotage badge in the corner: a small dark instrument with a painted rim */
+.ps .sabotage-corner{ background: var(--well); border: 3px solid var(--rim); box-shadow: 0 0 16px rgba(255,90,70,0.55), inset 0 2px 8px rgba(0,0,0,0.6); }
+.ps .sabotage-corner.minor{ box-shadow: 0 0 16px rgba(255,190,60,0.5), inset 0 2px 8px rgba(0,0,0,0.6); }
+.ps .sabotage-corner-label{ font: 400 10px var(--display); letter-spacing: 0.08em; }
+.ps .sabotage-corner-meter{ background: #0b241c; border: 1px solid var(--rim); }
+.ps .section-title{ flex: 1; margin: 0; padding: 4px 10px 6px; color: var(--cream); text-shadow: 0 3px 0 rgba(6,24,20,0.6);
+  border-style: solid; border-width: 14px 22px; border-image: url(art/valve/03-title-plate.webp) 60 80 fill / 14px 22px stretch;
+  font: 400 30px/1.05 var(--display); letter-spacing: 0.04em; }
+.ps .section-sub{ display: table; margin: 6px auto 10px; padding: 3px 14px; border-radius: 999px; background: var(--well);
+  border: 2px solid var(--rim); color: var(--glow); text-shadow: 0 0 8px rgba(56,216,124,0.7); font: 400 12px var(--display); letter-spacing: 0.14em; }
+.ps .section-sub:empty{ display: none; }
+
+/* ---- Panels: the ivory face plate ---- */
+.ps .panel:not(.lights-out-panel):not(#overlay-tutorial .panel){
+  background: none; box-shadow: none; border-radius: 0; padding: 8px 6px;
+  border-style: solid; border-width: 26px 20px; border-image: url(art/valve/02-ivory-panel.webp) 110 fill / 26px 20px stretch; }
+.ps .panel h2{ font: 400 22px/1.15 var(--display); letter-spacing: 0.04em; color: #1f4a43; text-transform: uppercase; }
+.ps .hint{ color: var(--ink-soft); font-size: 13.5px; font-weight: 700; font-family: var(--body); }
+.ps label{ color: var(--ink-soft); font: 400 12px var(--display); letter-spacing: 0.12em; }
+.ps .eyebrow:not(#eyebrow):not(#tutorialEyebrow){ color: #7a5a1c; font: 400 12px var(--display); letter-spacing: 0.16em; opacity: 1; }
+
+/* ---- Painted keys for every button outside the reactor console ---- */
+.ps button:not(#overlay-tutorial *):not(.key):not(#tutorialDots button){
+  font: 400 16px var(--display); letter-spacing: 0.06em; color: var(--ink); text-transform: uppercase;
+  background: none; box-shadow: none; border-radius: 0; padding: 4px 12px 7px; min-height: 48px;
+  border-style: solid; border-width: 15px 17px; border-image: url(art/keypad/key-cream-normal.webp) 62 70 fill / 15px 17px stretch; transition: none; }
+.ps button:not(#overlay-tutorial *):not(.key):hover{ background: none; filter: brightness(1.04); }
+.ps button:not(#overlay-tutorial *):not(.key):active:not(:disabled){
+  transform: none; border-image-source: url(art/keypad/key-cream-pressed.webp); padding-top: 7px; padding-bottom: 4px; }
+.ps button.primary:not(#overlay-tutorial *){ border-image-source: url(art/keypad/key-yellow-normal.webp); color: #2a2205; }
+.ps button.primary:not(#overlay-tutorial *):active:not(:disabled){ border-image-source: url(art/keypad/key-yellow-pressed.webp); }
+.ps button:disabled{ opacity: 0.5; filter: saturate(0.4); }
+.ps button:focus-visible{ outline: 3px solid #007c61; outline-offset: 2px; }
+.ps .secondary-btn.tutorial, .ps .secondary-btn.practice{ border-image-source: url(art/keypad/key-cream-normal.webp); }
+.ps .secondary-btn.practice{ border-image-source: url(art/keypad/key-blue-normal.webp); color: #eaf4ff; }
+.ps .secondary-btn.practice:active{ border-image-source: url(art/keypad/key-blue-pressed.webp) !important; }
+
+/* Dashboard corner key */
+.ps .corner-btn:not(.tutorial-close-btn){ font-size: 12px !important; min-height: 40px !important; padding: 1px 8px 4px !important; border-width: 11px 13px !important; opacity: 1; }
+
+/* Red Alert: the big coral key along the bottom */
+.ps .fixed-actions{ background: linear-gradient(0deg, rgba(8,26,22,0.92) 50%, transparent); }
+.ps #redAlertBtn{ border-image-source: url(art/keypad/key-coral-normal.webp) !important; color: #3a120a !important; font-size: 20px !important; min-height: 60px !important; }
+.ps #redAlertBtn:active{ border-image-source: url(art/keypad/key-coral-pressed.webp) !important; }
+
+/* Log out / private hold / sabotage */
+.ps .logout-btn.urgent{ border-image-source: url(art/keypad/key-coral-normal.webp) !important; color: #3a120a !important; font-size: 24px !important;
+  animation: psPulse 1.2s ease-in-out infinite; }
+@keyframes psPulse{ 0%,100%{ filter: drop-shadow(0 0 2px rgba(255,90,70,0.4)); } 50%{ filter: drop-shadow(0 0 14px rgba(255,90,70,0.95)); } }
+@media (prefers-reduced-motion: reduce){ .ps .logout-btn.urgent{ animation: none; } }
+.ps .logout-warning{ color: #b3261e; font-family: var(--display); letter-spacing: 0.06em; }
+.ps .peek-btn{ border-image-source: url(art/keypad/key-green-normal.webp) !important; }
+.ps .peek-btn.holding{ border-image-source: url(art/keypad/key-green-pressed.webp) !important; padding-top: 7px !important; padding-bottom: 4px !important; box-shadow: none; }
+.ps .sabotage-btn{ border-image-source: url(art/keypad/key-coral-normal.webp) !important; color: #3a120a !important; font-size: 20px !important; }
+
+/* ---- PIN entry: lamps + painted keypad ---- */
+.ps .pin-dot{ width: 22px; height: 22px; border: 3px solid var(--rim); background: var(--well); box-shadow: inset 0 2px 4px rgba(0,0,0,0.6); }
+.ps .pin-dot.filled{ background: var(--glow); border-color: #386248; box-shadow: 0 0 12px #66ed9c; }
+.ps .pin-dots.error .pin-dot{ border-color: #d2452f; }
+.ps .keypad{ max-width: 320px; gap: 8px; }
+.ps .key{ height: 64px; background: none; box-shadow: none; border-radius: 0; color: var(--ink); font: 400 30px var(--display);
+  border-style: solid; border-width: 16px 18px; border-image: url(art/keypad/key-cream-normal.webp) 62 70 fill / 16px 18px stretch; }
+.ps .key:active{ transform: none; border-image-source: url(art/keypad/key-cream-pressed.webp); padding-top: 4px; }
+.ps .key.func{ font-size: 20px; color: var(--ink); border-image-source: url(art/keypad/key-yellow-normal.webp); }
+.ps .key.func:active{ border-image-source: url(art/keypad/key-yellow-pressed.webp); }
+.ps .key.empty{ border: 0; border-image: none; }
+.ps .idle-error{ color: #b3261e; font-family: var(--display); letter-spacing: 0.04em; font-size: 14px; }
+/* Section emblem: the painted gauge bezel round the room's icon */
+.ps .section-badge{ width: 124px; height: 124px; border: 0; background: url(art/modules/power-gauge-bezel.webp) center / 100% 100% no-repeat;
+  box-shadow: none; position: relative; isolation: isolate; filter: drop-shadow(0 5px 6px rgba(0,0,0,0.35)); }
+.ps .section-badge::before{ content: ""; position: absolute; inset: 13%; border-radius: 50%; z-index: -1;
+  background: radial-gradient(circle at 50% 40%, rgba(var(--section-rgb),0.45), #0b241c 72%); box-shadow: inset 0 4px 10px rgba(0,0,0,0.7); }
+
+/* ---- Inputs and dark wells ---- */
+.ps input[type="text"], .ps input[type="tel"]{ font-family: var(--body); font-weight: 800; color: var(--cream); background: #163a32;
+  border: 3px solid var(--rim); border-radius: 12px; box-shadow: inset 0 3px 8px rgba(0,0,0,0.5); }
+.ps input::placeholder{ color: #8fb3a4; }
+.ps .room-code-input{ font-family: var(--display) !important; font-size: 40px !important; color: var(--glow) !important; text-shadow: 0 0 12px rgba(56,216,124,0.8); }
+
+/* Chips, dividers, rosters */
+.ps .joined-chip{ font: 400 13px var(--display); letter-spacing: 0.06em; color: var(--ink); background: #e9dcbd; border: 2px solid #c2ac80; padding: 3px 12px; }
+.ps .divider span{ font: 400 12px var(--display); letter-spacing: 0.16em; color: #7a5a1c; }
+.ps .divider .line{ height: 2px; background: #c9b48b; box-shadow: 0 1px 0 #fff8; }
+.ps .lobby-section-tile{ background: var(--well); border: 3px solid var(--tint, #ffb020); box-shadow: inset 0 3px 8px rgba(0,0,0,0.55); }
+.ps .lobby-section-tile .lst-name{ font: 400 15px var(--display); letter-spacing: 0.04em; }
+.ps .lobby-section-tile .lst-name small{ font: 800 11px var(--body); color: #cfe8d9; opacity: 1; }
+.ps .player-list li, .ps .chip-row{ background: #e9dcbd; color: var(--ink); font: 800 14.5px var(--body); border: 2px solid #c2ac80; border-radius: 12px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), 0 2px 0 rgba(0,0,0,0.12); }
+.ps .pill{ font: 400 12px var(--display); background: #163a32; color: #cfe8d9; border: 2px solid var(--rim); }
+.ps .pill.alive .dot{ background: var(--glow); box-shadow: 0 0 6px var(--glow); }
+
+/* ---- Screens: countdowns, PIN, next assignment, progress ---- */
+.ps .countdown:not(#lightsOutCountdown), .ps #pinRevealValue, .ps .dash-pct{
+  font-family: var(--display) !important; font-weight: 400 !important; color: var(--glow) !important; text-shadow: 0 0 16px rgba(56,216,124,0.85);
+  padding: 6px 10px; border-style: solid; border-width: 20px 24px; border-image: url(art/valve/12-crt-display.webp) 70 90 fill / 20px 24px stretch; }
+.ps #pinRevealValue{ font-size: 54px !important; letter-spacing: 0.25em !important; text-indent: 0.25em; margin: 8px 0 !important; }
+.ps #redAlertCountdown, .ps #dashSabotageCountdown{ color: #ffb08a !important; text-shadow: 0 0 16px rgba(255,110,60,0.85) !important; }
+.ps .progress-bar{ height: 16px; background: #163a32; border: 3px solid var(--rim); border-radius: 10px; }
+.ps .progress-bar > div{ background: linear-gradient(90deg, #4fdc8b, #a5ffc2); box-shadow: 0 0 10px #66ed9c; }
+.ps .next-order{ background: none; box-shadow: none; border-radius: 0; padding: 6px 8px;
+  border-style: solid; border-width: 18px 22px; border-image: url(art/valve/12-crt-display.webp) 70 90 fill / 18px 22px stretch; }
+.ps .next-order .eyebrow{ color: #cfe8d9 !important; }
+.ps .next-order-section{ font: 400 30px/1.1 var(--display); color: var(--glow); text-shadow: 0 0 14px rgba(56,216,124,0.85); }
+.ps .next-order-sub{ color: #cfe8d9; font: 800 12px var(--body); }
+
+/* ---- Logged in ---- */
+.ps .welcome-line{ font: 400 24px var(--display); letter-spacing: 0.03em; color: #1f4a43; }
+.ps .task-eyebrow{ color: #7a5a1c; font: 400 12px var(--display); letter-spacing: 0.16em; }
+.ps .task-line{ color: var(--ink); font: 800 15px var(--body); }
+.ps .task-content{ background: var(--well); border: 3px solid var(--rim); border-radius: 16px; box-shadow: inset 0 3px 10px rgba(0,0,0,0.6); }
+.ps #stationFrame, .ps #practiceTaskFrame{ background: var(--well); }
+.ps .task-content-msg{ color: var(--cream); font: 800 15px var(--body); }
+
+/* ---- Role reveal ---- */
+.ps .role-cover .ic{ filter: drop-shadow(0 3px 3px rgba(0,0,0,0.3)); }
+.ps .role-title{ font: 400 30px var(--display); }
+.ps .role-title.crew{ color: #1f8a52; }
+.ps .role-title.impostor{ color: #c0392b; }
+.ps .role-badge{ filter: drop-shadow(0 6px 8px rgba(0,0,0,0.35)); }
+
+/* ---- Sabotage picker (Imposter) ---- */
+.ps .sabotage-tile{ background: var(--well); box-shadow: inset 0 3px 8px rgba(0,0,0,0.55); border-width: 3px; }
+.ps .sabotage-tile .tile-name{ font: 400 18px var(--display); letter-spacing: 0.04em; }
+.ps .sabotage-tile .tile-desc{ color: #cfe8d9; font: 800 12px var(--body); }
+.ps .sabotage-tile.minor .tile-name{ color: #ffd468; } .ps .sabotage-tile.critical .tile-name{ color: #ffb08a; }
+
+/* ---- Red alert, voting ---- */
+.ps .overlay{ background: rgba(6,24,20,0.86); }
+.ps #overlay-redalert .eyebrow, .ps #redAlertCalledBy{ color: #b3261e !important; }
+.ps .name-btn.dim{ opacity: 0.45; }
+.ps .confirm-box{ background: #e9dcbd; border: 2px solid #c2ac80; border-radius: 12px; color: var(--ink); }
+
+/* ---- Lights out stays a true blackout; just the type changes ---- */
+.ps .lights-out-panel .lo-title{ font: 400 28px var(--display); letter-spacing: 0.05em; }
+.ps .lights-out-panel .lo-text{ font: 800 15px var(--body); color: #b8c4bf; }
+
+/* ---- Dashboard overlay ---- */
+.ps .dash-section h2{ font: 400 17px var(--display) !important; color: #1f4a43 !important; }
+
+/* ---- Practice games: painted tiles with each game's own art ---- */
+.ps .practice-tile{ height: 118px; background: var(--well) !important; border: 3px solid var(--rim) !important; border-radius: 16px;
+  box-shadow: inset 0 3px 10px rgba(0,0,0,0.55), 0 2px 0 rgba(0,0,0,0.15); }
+.ps .practice-tile:active{ transform: translateY(2px); }
+.ps .practice-tile.wide{ height: 86px; }
+.ps .practice-tile .pt-art{ height: 56px; width: auto; max-width: 84%; object-fit: contain; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.5)); }
+.ps .practice-tile .pt-name{ font: 400 15px var(--display); letter-spacing: 0.04em; color: var(--cream) !important; }
+
+.ps .build-stamp{ color: rgba(255,255,255,0.35); }
+
+/* ---- Sabotage console (Reactor Meltdown, and the Lights Out fix at
+   Electrical): alarm light, countdown screen, fingerprint pads. ---- */
+.ps #sabotageConsolePanel{ text-align: center; }
+.ps .sab-alarm{ position: relative; width: 100%; aspect-ratio: 900 / 252; margin: 0 auto 4px; }
+.ps .sab-alarm img{ position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ps .sab-alarm .on{ animation: sabAlarm 1.8s ease-in-out infinite; }
+@keyframes sabAlarm{ 0%,100%{ opacity: 0.15; } 50%{ opacity: 1; } }
+@media (prefers-reduced-motion: reduce){ .ps .sab-alarm .on{ animation: none; opacity: 0.85; } }
+.ps .sab-alarm-text{ position: absolute; inset: 0 0 4% 0; display: flex; align-items: center; justify-content: center; gap: 0.3em; padding: 0 12%; white-space: nowrap;
+  font: 400 clamp(15px, 5vw, 22px)/1 var(--display); letter-spacing: 0.04em; text-transform: uppercase; color: #fff4e2; text-shadow: 0 2px 0 #3a0806, 0 0 4px #3a0806, 0 0 10px rgba(120,10,0,0.7); }
+.ps .sab-timer{ display: table; margin: 0 auto 8px; min-width: 120px; padding: 0 10px;
+  border-style: solid; border-width: 14px 18px; border-image: url(art/valve/12-crt-display.webp) 70 90 fill / 14px 18px stretch;
+  font: 400 30px/1.1 var(--display); color: #ffb08a; text-shadow: 0 0 12px rgba(255,110,60,0.85); letter-spacing: 0.06em; }
+.ps #sabotageConsolePanel.minor .sab-timer{ color: #ffd468; text-shadow: 0 0 12px rgba(255,170,40,0.75); }
+.ps .sab-timer span{ text-decoration: none !important; }
+.ps .sab-pads{ display: grid; grid-template-columns: minmax(0, 220px); justify-content: center; gap: 10px; }
+.ps .sab-pads.two{ grid-template-columns: 1fr 1fr; }
+.ps .sab-col{ display: flex; flex-direction: column; align-items: stretch; min-width: 0; }
+.ps .fp-pad{ position: relative; width: 100%; aspect-ratio: 360 / 381; touch-action: none; user-select: none; -webkit-user-select: none;
+  -webkit-touch-callout: none; cursor: pointer; filter: drop-shadow(0 5px 6px rgba(0,0,0,0.35)); }
+.ps .fp-pad.locked{ cursor: default; }
+.ps .fp-pad img{ position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ps .fp-strip{ position: absolute; left: 19%; right: 19%; top: 9%; height: 11.5%; display: grid; place-items: center; overflow: hidden;
+  font: 400 clamp(10px, 3.2vw, 14px) var(--display); letter-spacing: 0.04em; color: #f6e7bc; white-space: nowrap; }
+/* A thin scan line sweeps a ready pad. */
+.ps .fp-pad:not(.locked)::after{ content: ""; position: absolute; left: 22%; right: 22%; top: 30%; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, transparent, rgba(255,220,140,0.9), transparent); animation: fpScan 2.2s ease-in-out infinite; }
+.ps .fp-pad.down::after{ display: none; }
+@keyframes fpScan{ 0%,100%{ top: 30%; opacity: 0; } 15%,85%{ opacity: 1; } 50%{ top: 84%; } }
+@media (prefers-reduced-motion: reduce){ .ps .fp-pad::after{ display: none; } }
+.ps .sab-prompt{ margin: 6px 0 4px; font: 800 12.5px/1.3 var(--body); color: var(--ink-soft); }
+.ps #sabotageSlots .name-grid{ gap: 6px; }
+.ps #sabotageSlots .name-btn{ min-height: 40px !important; font-size: 14px !important; padding: 0 6px 3px !important; border-width: 11px 13px !important; }
+.ps #sabotageHoldBarWrap{ margin-top: 10px; }
+.ps #sabotageHoldHint{ margin: 6px 0 0; }
+/* Leave room for the sabotage badge in the top-right corner. */
+.ps body:has(#sabotageCorner:not([hidden])) .section-row{ margin-right: 82px; margin-left: 108px; }
+.ps body:has(#sabotageCorner:not([hidden])) .section-title{ font-size: clamp(15px, 4.6vw, 21px); letter-spacing: 0.01em; border-width: 10px 12px; border-image-width: 10px 12px; padding: 2px 2px 4px; min-width: 0; }
+/* Room picker: ten room keys plus Save and Skip have to fit a short phone. */
+.ps .room-grid{ gap: 6px; margin-top: 8px; }
+.ps .room-grid .name-btn{ min-height: 42px !important; font-size: 13px !important; padding: 0 4px 3px !important; border-width: 11px 12px !important; line-height: 1.05; }
+@media (max-height: 700px){
+  .ps .overlay .panel:not(#overlay-tutorial .panel){ border-width: 18px 14px !important; border-image-width: 18px 14px !important; padding: 2px !important; }
+  .ps .overlay .panel h2{ font-size: 18px !important; margin-bottom: 4px; }
+  .ps #overlay-room .hint{ font-size: 12px; margin: 0; }
+  .ps .room-grid .name-btn{ min-height: 36px !important; border-width: 9px 11px !important; }
+  .ps .room-custom{ margin-top: 6px; }
+  .ps .room-custom input{ padding: 7px 10px; }
+  .ps #roomCustomBtn, .ps #roomSkipBtn{ min-height: 40px !important; border-width: 11px 13px !important; }
+  .ps #roomSkipBtn{ margin-top: 6px; }
+}

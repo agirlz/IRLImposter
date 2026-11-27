@@ -4,7 +4,7 @@
    retro.css on <html class="retro painted">. Only restyles: every id and
    class the scripts rely on is unchanged. */
 .painted body{
-  background: radial-gradient(ellipse 900px 600px at 50% 0%, #2f5553 0%, transparent 70%), #142b29;
+  background: radial-gradient(ellipse 120% 70% at 50% 0%, rgba(255,255,255,0.06), transparent 60%), radial-gradient(ellipse 140% 100% at 50% 50%, transparent 55%, rgba(0,0,0,0.45)), url(art/wall/metal-wall.webp) center top / 420px repeat, #1d5446;
   color: #183634; font-family: var(--body); padding: 10px 6px 30px;
 }
 /* The teal hull that holds a page, with the hazard stripe at its foot. */

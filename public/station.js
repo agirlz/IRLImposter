@@ -1109,11 +1109,11 @@ $('#overlay-tutorial').addEventListener('keydown', e => {
 // server round-trip and no effect on real game state.
 // ---------------------------------------------------------------------------
 const PRACTICE_GAMES = [
-  { file: "conduit-patch.html", name: "Conduit Patch", icon: "🔌", color: "amber" },
-  { file: "power-cycle.html", name: "Power Cycle", icon: "🔋", color: "cyan" },
-  { file: "sequence-lock.html", name: "Sequence Lock", icon: "🎯", color: "purple" },
-  { file: "steady-hand.html", name: "Valve Dial", icon: "🛞", color: "green" },
-  { file: "access-code.html", name: "Access Code", icon: "🔢", color: "pink", wide: true },
+  { file: "conduit-patch.html", name: "Conduit Patch", icon: "🔌", art: "modules/conduit-plug.webp", color: "amber" },
+  { file: "power-cycle.html", name: "Power Cycle", icon: "🔋", art: "modules/power-gauge-bezel.webp", color: "cyan" },
+  { file: "sequence-lock.html", name: "Sequence Lock", icon: "🎯", art: "keypad/key-coral-normal.webp", color: "purple" },
+  { file: "steady-hand.html", name: "Valve Dial", icon: "🛞", art: "valve/08-valve-wheel.webp", color: "green" },
+  { file: "access-code.html", name: "Access Code", icon: "🔢", art: "keypad/key-yellow-normal.webp", color: "pink", wide: true },
 ];
 function renderPracticeGrid() {
   const grid = $("#practiceGrid");
@@ -1121,7 +1121,7 @@ function renderPracticeGrid() {
   PRACTICE_GAMES.forEach((g) => {
     const tile = document.createElement("div");
     tile.className = "practice-tile " + g.color + (g.wide ? " wide" : "");
-    tile.innerHTML = `<span class="pt-icon">${g.icon}</span><span class="pt-name">${escapeHtml(g.name)}</span>`;
+    tile.innerHTML = `<img class="pt-art" src="art/${g.art}" alt=""><span class="pt-name">${escapeHtml(g.name)}</span>`;
     tile.addEventListener("click", () => openPracticeTask(g));
     grid.appendChild(tile);
   });
@@ -1330,64 +1330,90 @@ function renderSabotageConsole() {
   // a big warning icon and "Officer" labels instead of generic consoles.
   const isReactor = slots.length > 1;
   $("#sabotageConsolePanel").classList.toggle("reactor", isReactor);
-  $("#sabotageConsoleBigIcon").hidden = !isReactor;
+  $("#sabotageConsolePanel").classList.toggle("minor", !isReactor);
   const fingerprint = JSON.stringify(slots.map((s) => [s.playerId, s.codeVerified]));
   const needsRebuild = state._sabotageFingerprint !== fingerprint;
   state._sabotageFingerprint = fingerprint;
 
+  // Each console is a painted fingerprint pad (art/reactor/). The pad is
+  // only a picture of a scanner: who's holding is still decided by the
+  // officer's PIN when they claim it, and the server times the hold.
   if (needsRebuild) {
     const wrap = $("#sabotageSlots");
     wrap.innerHTML = "";
+    wrap.className = "sab-pads" + (isReactor ? " two" : "");
     slots.forEach((slot, i) => {
-      const box = document.createElement("div");
-      box.className = "panel console-box" + (isReactor ? " officer" : "");
       const label = isReactor ? `Officer ${i + 1}` : "Console";
+      const col = document.createElement("div");
+      col.className = "sab-col";
+      const pad = document.createElement("div");
+      pad.className = "fp-pad";
+      pad.id = "sabotageHoldBtn" + i;
+      pad.setAttribute("role", "button");
+      pad.setAttribute("aria-label", slot.playerId ? `${label} (${slot.name || ""}): hold here` : `${label}: not signed in`);
+      pad.innerHTML = `<img alt="" draggable="false" src="art/reactor/fingerprint-inactive.webp"><span class="fp-strip"></span>`;
+      col.appendChild(pad);
 
       if (!slot.playerId) {
-        const prompt = isReactor ? `Tap your name to log in as ${label}.` : "Tap your name to take this console.";
-        box.innerHTML = `<h2>${label}</h2><p class="hint">${prompt}</p>`;
+        const p = document.createElement("p");
+        p.className = "sab-prompt";
+        p.textContent = isReactor ? `Tap your name to sign in as ${label}` : "Tap your name to take this console";
+        col.appendChild(p);
         const grid = document.createElement("div");
         grid.className = "name-grid";
         const taken = slots.map((s) => s.playerId).filter(Boolean);
-        workablePlayers().filter((p) => !taken.includes(p.id)).forEach((p) => {
+        workablePlayers().filter((pl) => !taken.includes(pl.id)).forEach((pl) => {
           const b = document.createElement("button");
           b.className = "name-btn block";
-          b.textContent = p.name;
-          b.addEventListener("click", () => claimSlot(p.id, p.name));
+          b.textContent = pl.name;
+          b.addEventListener("click", () => claimSlot(pl.id, pl.name));
           grid.appendChild(b);
         });
-        box.appendChild(grid);
+        col.appendChild(grid);
       } else {
-        const head = document.createElement("h2");
-        head.textContent = `${label} — ${slot.name || ""} ✓`;
-        box.appendChild(head);
-        const btn = document.createElement("button");
-        btn.className = "console-hold-btn danger";
-        btn.id = "sabotageHoldBtn" + i;
-        btn.textContent = isReactor ? `${label}: Hold` : "Hold to stabilize";
-        const start = (e) => { e.preventDefault(); socket.emit("station:sabotageHold", { playerId: slot.playerId, slotIndex: i, holding: true }); };
-        const stop = () => { socket.emit("station:sabotageHold", { playerId: slot.playerId, slotIndex: i, holding: false }); };
-        btn.addEventListener("pointerdown", start);
-        btn.addEventListener("pointerup", stop);
-        btn.addEventListener("pointerleave", stop);
-        btn.addEventListener("pointercancel", stop);
-        box.appendChild(btn);
+        // One finger per pad: the pad keeps the pointer that pressed it
+        // (pointer capture), so a second finger elsewhere is a separate
+        // press and a finger can't slide across to hold both.
+        let pointer = null;
+        const send = (holding) => socket.emit("station:sabotageHold", { playerId: slot.playerId, slotIndex: i, holding });
+        pad.addEventListener("pointerdown", (e) => {
+          if (pad.classList.contains("locked") || pointer !== null) return;
+          e.preventDefault();
+          pointer = e.pointerId;
+          try { pad.setPointerCapture(e.pointerId); } catch (err) {}
+          pad.classList.add("down");
+          send(true);
+        });
+        const release = (e) => {
+          if (pointer === null || (e && e.pointerId !== undefined && e.pointerId !== pointer)) return;
+          pointer = null;
+          pad.classList.remove("down");
+          send(false);
+        };
+        pad.addEventListener("pointerup", release);
+        pad.addEventListener("pointercancel", release);
+        pad.addEventListener("lostpointercapture", release);
+        pad.addEventListener("contextmenu", (e) => e.preventDefault());
+        pad._release = () => release();
       }
-      wrap.appendChild(box);
+      wrap.appendChild(col);
     });
   }
 
-  // Lightweight per-tick updates — never touches the hold buttons' identity.
+  // Lightweight per-tick updates: swap each pad's picture and strip text.
   const allVerified = slots.length > 0 && slots.every((s) => s.codeVerified);
+  const allHolding = allVerified && slots.every((s) => s.holding);
   slots.forEach((slot, i) => {
-    const btn = $("#sabotageHoldBtn" + i);
-    if (!btn) return;
-    const label = isReactor ? `Officer ${i + 1}` : null;
-    btn.disabled = !allVerified;
-    btn.classList.toggle("holding", !!slot.holding);
-    if (!allVerified) btn.textContent = isReactor ? "Waiting for both officers…" : "Waiting for every console…";
-    else if (slot.holding) btn.textContent = label ? `${label}: Holding…` : "Holding…";
-    else btn.textContent = label ? `${label}: Hold` : "Hold to stabilize";
+    const pad = $("#sabotageHoldBtn" + i);
+    if (!pad) return;
+    const look = !slot.playerId ? "inactive" : allHolding ? "active" : slot.holding ? "pressed" : "ready";
+    const img = pad.querySelector("img");
+    const src = `art/reactor/fingerprint-${look}.webp`;
+    if (!img.src.endsWith(src)) img.src = src;
+    pad.classList.toggle("locked", !slot.playerId || !allVerified);
+    const who = slot.playerId ? (slot.name || "").toUpperCase() : (isReactor ? `OFFICER ${i + 1}` : "CONSOLE");
+    const what = !slot.playerId ? "" : !allVerified ? " · WAIT" : allHolding ? " · HOLDING" : slot.holding ? " · HOLDING" : " · READY";
+    pad.querySelector(".fp-strip").textContent = who + what;
   });
 
   const barWrap = $("#sabotageHoldBarWrap");
@@ -1397,13 +1423,19 @@ function renderSabotageConsole() {
     const pct = Math.min(100, Math.round((prog.elapsedMs / prog.neededMs) * 100));
     $("#sabotageHoldBar").style.width = pct + "%";
     $("#sabotageHoldHint").textContent = isReactor
-      ? "Both officers hold at once, without letting go, until the reactor stabilizes."
-      : "Hold it down, without letting go, until it's fixed.";
+      ? (allHolding ? "Stabilizing… keep holding together." : slots.some((s) => s.holding) ? "Keep holding. Waiting for your partner." : "Both officers press and hold at once until the reactor stabilizes.")
+      : (allHolding ? "Stabilizing… keep holding." : "Press and hold the pad until it's fixed.");
   } else {
     hide(barWrap);
-    $("#sabotageHoldHint").textContent = "";
+    $("#sabotageHoldHint").textContent = isReactor ? "Two officers sign in, one on each pad." : "";
   }
 }
+
+// A held pad lets go if the screen loses focus or the app goes to the
+// background, so nobody stays "holding" without a finger on the glass.
+function releaseAllPads() { document.querySelectorAll(".fp-pad").forEach((p) => p._release && p._release()); }
+window.addEventListener("blur", releaseAllPads);
+document.addEventListener("visibilitychange", () => { if (document.hidden) releaseAllPads(); });
 
 function claimSlot(playerId, name) {
   promptPin(name, (pin, { error }) => {
