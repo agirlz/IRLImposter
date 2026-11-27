@@ -1,57 +1,113 @@
 <!doctype html>
-<html lang="en" class="task-page">
+<html lang="en" class="task-page retro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Access Code</title>
 <link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../retro.css">
 <style>
-  /* The code and the keypad never show at the same time: you memorize it,
-     then the keypad takes its place. That's what lets this fit a short
-     screen, and the code has to be out of sight once you're entering it. */
-  .code-display{
-    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 52px;
-    letter-spacing: 0.3em; text-align: center; color: var(--accent);
-    background: var(--seam); border-radius: 12px; padding: 18px 0;
-    margin: 14px 0; font-variant-numeric: tabular-nums;
-  }
-  .keypad{ display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 6px; margin-top: 6px; }
-  .keypad button{ font-size: 20px; padding: 0; min-height: 0; font-family: 'Rajdhani', sans-serif; font-weight: 600; }
-  .entry-display{
-    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 28px;
-    letter-spacing: 0.3em; text-align: center; line-height: 1.2;
-    font-variant-numeric: tabular-nums;
-  }
-  .done-banner{
-    text-align: center; font-family: 'Rajdhani', sans-serif; font-weight: 700;
-    font-size: 22px; color: var(--good); margin-top: 10px; display: none;
-  }
+  /* Painted skin: the housing, plaques and screens reuse the Valve Dial art
+     (art/valve/), the keys come from art/keypad/. Everything sits on a fixed
+     900x1700 design stage scaled to fit; text and the code are live. */
+  html, body{ height: 100%; margin: 0; overflow: hidden; }
+  .task-page.retro body{ padding: 0; display: grid; place-items: center; }
+  #frame{ position: relative; flex: none; overflow: hidden; }
+  #frame.cropped{ border-radius: 18px; }
+  #stage{ position: absolute; left: 0; top: 0; width: 900px; height: 1700px; transform-origin: 0 0; }
+  #stage > img, #stage .s{ position: absolute; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+  .t{ position: absolute; display: grid; place-items: center; text-align: center; pointer-events: none; white-space: nowrap; }
+  .display{ font-family: var(--display); text-transform: uppercase; letter-spacing: 0.03em; }
+  .ink{ color: #183634; }
+  .cream{ color: #f6e7bc; text-shadow: 0 4px 0 rgba(6,24,20,0.55); }
+  .crt{ font-family: var(--display); color: #a9ffc4; text-shadow: 0 0 14px rgba(56,216,124,0.85); letter-spacing: 0.06em; text-transform: uppercase; }
+  .crt.bad{ color: #ffb08a; text-shadow: 0 0 14px rgba(255,110,60,0.8); }
+  .plaque{ gap: 18px; grid-auto-flow: column; justify-content: center; }
+  .plaque svg{ width: 50px; height: 50px; }
+  /* Scanlines over the code screen. */
+  .scan{ background: repeating-linear-gradient(180deg, rgba(0,0,0,0.16) 0 3px, transparent 3px 7px); border-radius: 34px; }
+
+  /* Keypad tray: the teal hull sprite, 9-sliced so its rim keeps its width. */
+  .tray{ position: absolute; left: 70px; top: 760px; width: 760px; height: 650px; box-sizing: border-box;
+    border-style: solid; border-width: 44px; border-image: url(../art/valve/01-teal-chassis.webp) 90 fill / 44px stretch; }
+  .keypad{ position: absolute; left: 105px; top: 793px; width: 690px; display: grid;
+    grid-template-columns: repeat(3, 1fr); grid-auto-rows: 136px; gap: 16px 18px; }
+  /* Dimmed and locked while the code is up, so the tray is never empty. */
+  .keypad[hidden]{ display: grid !important; opacity: 0.45; filter: saturate(0.6); pointer-events: none; }
+  .key{ position: relative; border: 0; padding: 0; margin: 0; background: none; color: #183634; cursor: pointer;
+    touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .key img{ position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .key .down{ visibility: hidden; }
+  .key.pressed .up, .key:active .up{ visibility: hidden; }
+  .key.pressed .down, .key:active .down{ visibility: visible; }
+  .key span{ position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 6px;
+    font-family: var(--display); font-size: 74px; line-height: 1; pointer-events: none; }
+  .key.pressed span, .key:active span{ transform: translateY(5px); }
+  .key span svg{ width: 70px; height: 70px; }
+  .key.yellow span{ font-size: 50px; letter-spacing: 0.04em; }
+  .key:focus-visible{ outline: 6px solid #adffd2; outline-offset: 2px; border-radius: 30px; }
+
+  #frame .stamp{ border-radius: 30px; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="eyebrow">Maintenance Task</div>
-  <h1 class="title">Access Code</h1>
-  <div class="panel">
-    <p class="hint center" id="promptText">Memorize this code…</p>
-    <div class="code-display" id="codeDisplay">----</div>
-    <div class="entry-display" id="entryDisplay" hidden>····</div>
-    <div class="keypad grow" id="keypad" hidden></div>
-    <div class="done-banner" id="doneBanner">ACCESS GRANTED</div>
+<div id="frame">
+  <div id="stage">
+    <img src="../art/valve/01-teal-chassis.webp" style="left:0;top:0;width:900px;height:1700px" alt="">
+    <img src="../art/valve/02-ivory-panel.webp" style="left:18px;top:130px;width:864px;height:1520px" alt="">
+    <img src="../art/valve/13-vent.webp" style="left:55px;top:35px;width:100px;height:70px" alt="">
+    <img src="../art/valve/13-vent.webp" style="left:745px;top:35px;width:100px;height:70px;transform:scaleX(-1)" alt="">
+    <img src="../art/valve/04-room-plaque.webp" style="left:190px;top:20px;width:530px;height:100px" alt="">
+    <img src="../art/valve/03-title-plate.webp" style="left:65px;top:155px;width:770px;height:125px" alt="">
+    <img src="../art/valve/05-instruction-plate.webp" style="left:75px;top:302px;width:750px;height:90px" alt="">
+    <img src="../art/valve/12-crt-display.webp" style="left:60px;top:420px;width:780px;height:315px" alt="">
+    <div class="s scan" style="left:110px;top:462px;width:680px;height:231px"></div>
+    <div class="tray"></div>
+    <img src="../art/valve/11-orange-latch.webp" style="left:0;top:615px;width:40px;height:220px" alt="">
+    <img src="../art/valve/11-orange-latch.webp" style="left:860px;top:615px;width:40px;height:220px" alt="">
+    <img src="../art/valve/12-crt-display.webp" style="left:45px;top:1440px;width:810px;height:190px" alt="">
+    <img src="../art/valve/14-hazard-strip.webp" style="left:75px;top:1650px;width:750px;height:40px" alt="">
+    <div id="screws"></div>
+
+    <div class="t plaque display ink" id="room" style="left:215px;top:34px;width:480px;height:70px;font-size:50px"></div>
+    <div class="t display cream" style="left:100px;top:168px;width:700px;height:96px;font-size:80px">Access Code</div>
+    <div class="t ink" id="promptText" style="left:90px;top:316px;width:720px;height:60px;font:800 38px var(--body)">Memorize, then enter the code</div>
+    <div class="t crt" id="screenLabel" style="left:110px;top:478px;width:680px;height:56px;font-size:44px">Memorize code</div>
+    <div class="t crt code-display" id="codeDisplay" style="left:110px;top:536px;width:680px;height:140px;font-size:150px;letter-spacing:0.28em;padding-left:0.28em">----</div>
+    <div class="t crt" id="entryDisplay" style="left:110px;top:536px;width:680px;height:140px;font-size:120px;letter-spacing:0.22em;padding-left:0.22em" hidden>----</div>
+    <div class="t crt" id="status" style="left:110px;top:1495px;width:680px;height:80px;font-size:52px">Code display active</div>
+
+    <div class="keypad" id="keypad" hidden></div>
   </div>
+  <div class="stamp"><div></div></div>
 </div>
+<script src="../retro.js"></script>
 <script>
+  // Same rules as before: memorize a 4-digit code for 3.2s, then type it on
+  // the keypad. The 4th digit checks it; a miss rolls a new code.
   var codeDisplay = document.getElementById("codeDisplay");
   var entryDisplay = document.getElementById("entryDisplay");
   var keypad = document.getElementById("keypad");
-  var promptText = document.getElementById("promptText");
-  var doneBanner = document.getElementById("doneBanner");
+  var screenLabel = document.getElementById("screenLabel");
+  var statusEl = document.getElementById("status");
 
   var CODE_LEN = 4;
   var MEMORIZE_MS = 3200;
   var code = "";
   var entry = "";
   var done = false;
+
+  var LOCK = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V11a1 1 0 0 1 1-1zm2 0h6V7a3 3 0 0 0-6 0z"/></svg>';
+  var params = new URLSearchParams(location.search);
+  document.getElementById("room").innerHTML = LOCK + "<span>" + (params.get("room") || "Security").replace(/[<>&]/g, "") + "</span>";
+
+  var screws = "";
+  [[30,28],[842,28],[90,200],[782,200],[15,635],[15,780],[857,635],[857,780],[30,1650],[842,1650],[205,45],[677,45],[95,333],[778,333]].forEach(function(s){
+    screws += '<img src="../art/valve/10-screw.webp" style="left:' + s[0] + 'px;top:' + s[1] + 'px;width:28px;height:28px" alt="">';
+  });
+  document.getElementById("screws").outerHTML = screws;
+
+  function setStatus(text, bad){ statusEl.textContent = text; statusEl.classList.toggle("bad", !!bad); }
 
   function newCode(){
     code = "";
@@ -61,31 +117,39 @@
     codeDisplay.hidden = false;
     entryDisplay.hidden = true;
     keypad.hidden = true;
-    promptText.textContent = "Memorize this code…";
+    screenLabel.textContent = "Memorize code";
+    setStatus("Code display active");
 
     setTimeout(function(){
       renderEntry();
       codeDisplay.hidden = true;
       entryDisplay.hidden = false;
       keypad.hidden = false;
-      promptText.textContent = "Enter the code from memory";
+      screenLabel.textContent = "Enter code";
+      setStatus("Awaiting input");
     }, MEMORIZE_MS);
   }
 
   function buildKeypad(){
-    var keys = ["1","2","3","4","5","6","7","8","9","clear","0","back"];
-    keys.forEach(function(k){
+    ["1","2","3","4","5","6","7","8","9","back","0","clear"].forEach(function(k){
+      var yellow = k === "clear", color = yellow ? "yellow" : "cream";
       var b = document.createElement("button");
-      b.textContent = k === "clear" ? "CLR" : (k === "back" ? "⌫" : k);
+      b.className = "key" + (yellow ? " yellow" : "");
+      b.setAttribute("aria-label", k === "back" ? "Backspace" : yellow ? "Clear" : k);
+      b.innerHTML = '<img class="up" src="../art/keypad/key-' + color + '-normal.webp" alt="">' +
+        '<img class="down" src="../art/keypad/key-' + color + '-pressed.webp" alt="">' +
+        "<span>" + (k === "back" ? '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 5 3 12l7 7v-4.5h11v-5H10z"/></svg>' : yellow ? "CLR" : k) + "</span>";
+      b.addEventListener("pointerdown", function(){ b.classList.add("pressed"); });
+      ["pointerup", "pointercancel", "pointerleave", "blur"].forEach(function(ev){ b.addEventListener(ev, function(){ b.classList.remove("pressed"); }); });
       b.addEventListener("click", function(){ onKey(k); });
       keypad.appendChild(b);
     });
   }
 
   function renderEntry(){
-    var shown = entry.split("").join(" ");
-    var placeholders = "· ".repeat(CODE_LEN - entry.length).trim();
-    entryDisplay.textContent = (shown + " " + placeholders).trim();
+    var s = "";
+    for (var i = 0; i < CODE_LEN; i++) s += entry[i] || "-";
+    entryDisplay.textContent = s;
   }
 
   function onKey(k){
@@ -97,31 +161,39 @@
     renderEntry();
     if (entry.length === CODE_LEN){
       if (entry === code){
-        complete();
+        done = true;
+        setStatus("Access granted");
+        Retro.finish("access-code", "Access granted");
       } else {
-        promptText.textContent = "Incorrect — new code coming up.";
+        setStatus("Access denied", true);
         setTimeout(newCode, 900);
       }
     }
   }
 
+  // Short task areas crop the board instead of shrinking the keys: first the
+  // plaques and title go (the station already names the task above), then
+  // the status strip. Take the first view whose keys stay >= 40px tall.
+  var VIEWS = [[0, 1700], [405, 1640], [405, 1425]];
+  var frameEl = document.getElementById("frame"), stage = document.getElementById("stage");
+  function fit(){
+    var w = innerWidth - 8, h = innerHeight - 8, pick = null, best = null;
+    VIEWS.forEach(function(v){
+      var k = Math.min(w / 900, h / (v[1] - v[0]));
+      if (!pick && k * 136 >= 40) pick = { v: v, k: k };
+      if (!best || k > best.k) best = { v: v, k: k };
+    });
+    pick = pick || best;
+    var k = pick.k, y0 = pick.v[0];
+    frameEl.style.width = 900 * k + "px"; frameEl.style.height = (pick.v[1] - y0) * k + "px";
+    frameEl.classList.toggle("cropped", y0 > 0);
+    document.getElementById("room").style.display = y0 > 0 ? "none" : "";
+    stage.style.transform = "translateY(" + (-y0 * k) + "px) scale(" + k + ")";
+  }
+  addEventListener("resize", fit); fit();
+
   buildKeypad();
   newCode();
-
-  function complete(){
-    done = true;
-    promptText.textContent = "";
-    entryDisplay.hidden = true;
-    keypad.hidden = true;
-    doneBanner.style.display = "block";
-    setTimeout(function(){
-      try{
-        if (window.parent && window.parent !== window){
-          window.parent.postMessage({ type: "task-complete", task: "access-code" }, "*");
-        }
-      }catch(e){}
-    }, 900);
-  }
 </script>
 </body>
 </html>

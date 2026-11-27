@@ -1,6 +1,6 @@
 # IRL Imposter
 
-A real-life Among Us–style party game. There are **no personal phones** in
+IRL Imposter is a real-life social-deduction party game. There are **no personal phones** in
 this design — every device is a stationary **station terminal** placed in
 one room of the house. Players walk up to whichever terminal is nearest to
 join, see their role, do a task, sabotage, call a Red Alert, declare someone
@@ -74,9 +74,9 @@ short game through the real Supabase relay and needs internet.
   controls before it counts. Neither is available once a round is
   underway.
 - **Your role stays hidden.** A logged-in screen looks the same for crew and
-  Impostor. The first time you log in, press and hold to see your role; after
+  Imposter. The first time you log in, press and hold to see your role; after
   that, press and hold **Private** for a second to see it again. That's also
-  where the Impostor's Sabotage button lives. It closes by itself after a few
+  where the Imposter's Sabotage button lives. It closes by itself after a few
   seconds, so it can't be left showing.
 - **Logging out is explicit.** As soon as a task is done (or you're told
   there's nothing for you here), the screen shows your next room and a big
@@ -199,7 +199,7 @@ them:
   instead of handing you a task anyway. This is deliberate: it's what keeps
   a group of friends from just wandering the house together doing the same
   rooms in the same order — everyone's actually on their own path.
-- **Sabotage**: the Impostor presses and holds **Private** on their logged-in
+- **Sabotage**: the Imposter presses and holds **Private** on their logged-in
   screen to reach the Sabotage button.
 - **Red Alert**: every terminal has a big Red Alert button, always
   available during the round. It's a two-tap confirm so it can't go off by
@@ -208,7 +208,7 @@ them:
 ## PINs: keeping people from peeking at each other's roles
 
 Every terminal identifies you by PIN, not by name — so nothing lets a
-curious Crewmate browse a name list and act as the Impostor just to look.
+curious Crewmate browse a name list and act as the Imposter just to look.
 Logging in at the idle keypad screen, claiming a sabotage console, voting,
 and declaring someone dead all require your private 3-digit PIN, and the
 action is refused if it's wrong. Three digits is short by design — it's fast
@@ -256,10 +256,10 @@ finds a code truly nobody else has.
    entirely at the station terminals.
 5. Play! Every terminal now shows a PIN keypad. Crewmates walk the house,
    entering their PIN at each station to log in and work through their task
-   route. The Impostor logs in exactly the same way and gets their own cover
+   route. The Imposter logs in exactly the same way and gets their own cover
    tasks (same rooms, same task types) so logging in looks identical to a
    real crewmate — the only tell is a Sabotage button only they can see. The
-   Impostor eliminates Crewmates by tagging them in person — a touch,
+   Imposter eliminates Crewmates by tagging them in person — a touch,
    nothing more. **The tagged player doesn't touch any device.** They simply
    go to one knee, or lie down, right where they were tagged, and stay
    there — dead, in the scene — until someone finds them.
@@ -280,11 +280,11 @@ finds a code truly nobody else has.
    any point to cut a countdown short, and the vote phase also auto-advances
    the moment every living player has voted.
 8. The round ends automatically — Crewmates win by finishing every task or
-   ejecting the Impostor; the Impostor wins by matching the remaining
+   ejecting the Imposter; the Imposter wins by matching the remaining
    Crewmate count or letting a critical sabotage run out. Every terminal
    shows the final reveal.
 9. Tap **Reset for a new round** on the host screen to play again — it
-   reshuffles a new Impostor and fresh tasks, and keeps your saved sections.
+   reshuffles a new Imposter and fresh tasks, and keeps your saved sections.
 
 ## Sabotage: you have to actually go fix it
 
@@ -316,13 +316,13 @@ icon; Lights Out gets a calmer amber lightning bolt.
   important part — **both have to be holding their own button down at the
   exact same moment**, continuously, for the full duration. If either person
   lets go early, the hold resets for both and they have to start over
-  together. Fail to fix it before the timer runs out and the Impostor wins
+  together. Fail to fix it before the timer runs out and the Imposter wins
   instantly. Reactor Meltdown doesn't black out the rest of the house the
   way Lights Out does — every other terminal just shows the usual small
   banner telling everyone to get to Reactor.
-- The Impostor claims a console exactly the same way everyone else does, and
+- The Imposter claims a console exactly the same way everyone else does, and
   the console screen never shows anyone's role — so someone glancing over a
-  shoulder at the Impostor "helping" fix a sabotage sees exactly the same
+  shoulder at the Imposter "helping" fix a sabotage sees exactly the same
   screen a Crewmate would.
 - If a Red Alert interrupts a sabotage in progress, it's cancelled outright
   (not paused) — the corner badge, the Lights Out blackout, and the officer
@@ -335,10 +335,10 @@ overridable via environment variables of the same name):
 
 - `MIN_SECTIONS` / `MAX_SECTIONS` — how many rooms/sections the host can
   configure (default 3–12). Each section is one task stop per player.
-- `SABOTAGE_COOLDOWN_MS` — how often the Impostor can sabotage.
+- `SABOTAGE_COOLDOWN_MS` — how often the Imposter can sabotage.
 - `MINOR_SABOTAGE_MS` / `CRITICAL_SABOTAGE_MS` — how long the group has to
   get to Electrical / Reactor and fix each before it expires (or, for the
-  critical one, before the Impostor wins).
+  critical one, before the Imposter wins).
 - `SABOTAGE_HOLD_MS` — how long the button(s) need to be held down
   continuously once every console's code is verified.
 - `MEETING_GATHER_MS` / `MEETING_DISCUSS_MS` / `MEETING_VOTE_MS` /
@@ -348,8 +348,9 @@ overridable via environment variables of the same name):
 ## Task mini-games
 
 Five task mini-games ship in `public/tasks/`: Conduit Patch (wire connect),
-Power Cycle (hold to charge), Sequence Lock (Simon Says), Steady Hand
-(keep a needle in a moving zone), and Access Code (memorize and enter a
+Power Cycle (hold to charge), Sequence Lock (Simon Says), Valve Dial
+(turn a wheel into the green zone and hold it; file `steady-hand.html`, art
+in `public/art/valve/`), and Access Code (memorize and enter a
 code). Each section is randomly assigned one of these for the round, and
 every player gets one task per section. The same 5 files also power
 **Practice Games** on each terminal's front screen (before a round starts) —
@@ -385,7 +386,7 @@ account for almost every case:
   battery management is notorious for this) will freeze or kill a
   backgrounded app's process even while it looks like it's "still running."
   If the host device is the Android app from `BUILD-THE-APK.md`: go to
-  **Settings → Apps → Amongus IRL → Battery** and set it to **Unrestricted**,
+  **Settings → Apps → IRL Imposter → Battery** and set it to **Unrestricted**,
   and on Samsung specifically also check **Settings → Battery and device
   care → Background usage limits** and make sure the app is *not* listed
   under Sleeping/Deep sleeping apps (add it to **Never sleeping apps**

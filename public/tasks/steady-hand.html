@@ -1,117 +1,195 @@
 <!doctype html>
-<html lang="en" class="task-page">
+<html lang="en" class="task-page retro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Steady Hand</title>
+<title>Valve Dial</title>
 <link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../retro.css">
 <style>
-  body{ touch-action: none; }
-  .track{
-    position: relative; height: 64px; border-radius: 12px;
-    background: var(--seam); box-shadow: inset 0 2px 8px rgba(0,0,0,0.6);
-    margin: 18px 0 10px; overflow: hidden;
-  }
-  .zone{
-    position: absolute; top: 0; bottom: 0; background: rgba(61,220,132,0.25);
-    border-left: 2px solid var(--good); border-right: 2px solid var(--good);
-  }
-  .needle{
-    position: absolute; top: -4px; bottom: -4px; width: 10px; margin-left: -5px;
-    background: var(--accent); border-radius: 6px;
-    box-shadow: 0 0 10px rgba(255,176,32,0.6);
-  }
-  .done-banner{
-    text-align: center; font-family: 'Rajdhani', sans-serif; font-weight: 700;
-    font-size: 22px; color: var(--good); margin-top: 10px; display: none;
-  }
+  /* Painted skin: every surface is a sprite from art/valve/ (cut from the
+     ChatGPT asset kit), laid out on a fixed 900x1700 design stage that is
+     scaled to fit. Only text, gauge ticks, the green zone and the meter are
+     live. */
+  html, body{ height: 100%; margin: 0; overflow: hidden; }
+  .task-page.retro body{ padding: 0; display: grid; place-items: center; }
+  #frame{ position: relative; flex: none; overflow: hidden; }
+  #frame.cropped{ border-radius: 18px; }
+  #stage{ position: absolute; left: 0; top: 0; width: 900px; height: 1700px; transform-origin: 0 0; }
+  #stage img, #stage .s{ position: absolute; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+  .t{ position: absolute; display: grid; place-items: center; text-align: center; pointer-events: none; white-space: nowrap; }
+  .display{ font-family: var(--display); text-transform: uppercase; letter-spacing: 0.03em; }
+  .ink{ color: #183634; }
+  .cream{ color: #f6e7bc; text-shadow: 0 4px 0 rgba(6,24,20,0.55); }
+  .crt{ font-family: var(--display); color: #a9ffc4; text-shadow: 0 0 14px rgba(56,216,124,0.85); letter-spacing: 0.04em; }
+  .crt.warn{ color: #ffd468; text-shadow: 0 0 14px rgba(255,170,40,0.75); }
+  .val{ display: flex; justify-content: center; align-items: baseline; line-height: 84px; }
+  .crt small{ font-size: 0.55em; margin-left: 0.25em; }
+  .plaque{ gap: 18px; grid-auto-flow: column; justify-content: center; }
+  .plaque svg{ width: 52px; height: 52px; }
+
+  /* Wheel: the sprite turns inside a still box so the contact shadow under
+     it stays put. */
+  #wheel-shadow{ left: 165px; top: 625px; width: 590px; height: 590px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(4,20,16,0.55) 55%, rgba(4,20,16,0) 70%); }
+  #wheel{ position: absolute; left: 150px; top: 595px; width: 600px; height: 600px; transform-origin: 50% 50%; will-change: transform; }
+  #needle{ position: absolute; left: 450px; top: 895px; width: 0; height: 0; will-change: transform; }
+  #wheel-hit{ position: absolute; left: 150px; top: 595px; width: 600px; height: 600px; border-radius: 50%;
+    border: 0; padding: 0; background: none; cursor: grab; touch-action: none; z-index: 20; }
+  #wheel-hit:active{ cursor: grabbing; }
+  #wheel-hit:focus-visible{ outline: 6px solid #adffd2; outline-offset: 6px; }
+
+  .bar{ position: absolute; left: 110px; top: 1540px; width: 680px; height: 52px; display: flex; gap: 7px;
+    padding: 6px; border: 4px solid #8fd9a2; border-radius: 22px; box-sizing: border-box; }
+  .bar i{ flex: 1; border-radius: 6px; background: #2f5440; box-shadow: inset 0 2px 3px rgba(0,0,0,0.35); }
+  .bar i.on{ background: #a5ffc2; box-shadow: 0 0 12px #66ed9c; }
+
+  #frame .stamp{ border-radius: 30px; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="eyebrow">Maintenance Task</div>
-  <h1 class="title">Steady Hand</h1>
-  <div class="panel">
-    <p class="hint center">Drag the needle and hold it inside the green zone as it drifts.</p>
-    <div class="track" id="track">
-      <div class="zone" id="zone"></div>
-      <div class="needle" id="needle"></div>
+<div id="frame">
+  <div id="stage">
+    <img src="../art/valve/01-teal-chassis.webp" style="left:0;top:0;width:900px;height:1700px" alt="">
+    <img src="../art/valve/02-ivory-panel.webp" style="left:18px;top:130px;width:864px;height:1520px" alt="">
+    <img src="../art/valve/13-vent.webp" style="left:55px;top:35px;width:100px;height:70px" alt="">
+    <img src="../art/valve/13-vent.webp" style="left:745px;top:35px;width:100px;height:70px;transform:scaleX(-1)" alt="">
+    <img src="../art/valve/04-room-plaque.webp" style="left:190px;top:20px;width:530px;height:100px" alt="">
+    <img src="../art/valve/03-title-plate.webp" style="left:65px;top:155px;width:770px;height:125px" alt="">
+    <img src="../art/valve/05-instruction-plate.webp" style="left:75px;top:302px;width:750px;height:90px" alt="">
+    <img src="../art/valve/06-dial-plate.webp" style="left:45px;top:410px;width:810px;height:480px" alt="">
+    <svg id="scale" class="s" viewBox="0 395 900 505" style="left:0;top:395px;width:900px;height:505px;overflow:visible" aria-hidden="true"></svg>
+    <img src="../art/valve/07-wheel-backplate.webp" style="left:120px;top:565px;width:660px;height:660px" alt="">
+    <div id="needle"><img src="../art/valve/15-pointer.webp" style="left:-22px;top:-350px;width:44px;height:85px" alt=""></div>
+    <div id="wheel-shadow" class="s"></div>
+    <div id="wheel">
+      <img src="../art/valve/08-valve-wheel.webp" style="left:0;top:0;width:600px;height:600px" alt="">
+      <img src="../art/valve/10-screw.webp" style="left:252px;top:257px;width:25px;height:25px" alt="">
+      <img src="../art/valve/10-screw.webp" style="left:322px;top:257px;width:25px;height:25px" alt="">
+      <img src="../art/valve/10-screw.webp" style="left:252px;top:327px;width:25px;height:25px" alt="">
+      <img src="../art/valve/10-screw.webp" style="left:322px;top:327px;width:25px;height:25px" alt="">
     </div>
-    <div class="progress-bar"><div id="progBar" style="width:0%"></div></div>
-    <p class="hint center mt" id="statusText">0.0s / 5.0s steady</p>
-    <div class="done-banner" id="doneBanner">STABILIZED</div>
+    <img src="../art/valve/11-orange-latch.webp" style="left:0;top:615px;width:40px;height:220px" alt="">
+    <img src="../art/valve/11-orange-latch.webp" style="left:860px;top:615px;width:40px;height:220px" alt="">
+    <img src="../art/valve/12-crt-display.webp" style="left:45px;top:1230px;width:400px;height:175px" alt="">
+    <img src="../art/valve/12-crt-display.webp" style="left:455px;top:1230px;width:400px;height:175px" alt="">
+    <img src="../art/valve/12-crt-display.webp" style="left:45px;top:1430px;width:810px;height:205px" alt="">
+    <img src="../art/valve/14-hazard-strip.webp" style="left:75px;top:1650px;width:750px;height:40px" alt="">
+    <div id="screws"></div>
+
+    <div class="t plaque display ink" id="room" style="left:215px;top:34px;width:480px;height:70px;font-size:50px"></div>
+    <div class="t display cream" style="left:100px;top:168px;width:700px;height:96px;font-size:80px">Valve Dial</div>
+    <div class="t ink" style="left:90px;top:316px;width:720px;height:60px;font:800 38px var(--body)">Turn the wheel into the green zone</div>
+    <div class="t crt" style="left:75px;top:1256px;width:340px;height:36px;font-size:28px">Pressure</div>
+    <div class="t crt val warn" id="psi" style="left:75px;top:1292px;width:340px;height:84px;font-size:72px">0<small>PSI</small></div>
+    <div class="t crt" style="left:485px;top:1256px;width:340px;height:36px;font-size:28px">Target</div>
+    <div class="t crt val" id="target" style="left:485px;top:1292px;width:340px;height:84px;font-size:72px">—</div>
+    <div class="t display cream" id="hold" style="left:120px;top:1458px;width:660px;height:64px;font-size:50px">Hold steady</div>
+    <div class="bar segs" id="lock" data-segs="12"></div>
+
+    <button id="wheel-hit" role="slider" aria-label="Valve pressure" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0"></button>
   </div>
+  <div class="stamp"><div></div></div>
 </div>
+<script src="../retro.js"></script>
 <script>
-  var track = document.getElementById("track");
-  var zone = document.getElementById("zone");
-  var needle = document.getElementById("needle");
-  var progBar = document.getElementById("progBar");
-  var statusText = document.getElementById("statusText");
-  var doneBanner = document.getElementById("doneBanner");
+  // Wheel angle 0..360 maps to 0..120 PSI,
+  // staying within 5 PSI of the target for 1.5s finishes the task, and the
+  // valve slowly closes on its own. The painted gauge only spans 120 degrees,
+  // so the scale is squeezed into 110 degrees of it.
+  var MAX = 120, PIVOT = [450, 895];
+  var target = 30 + Math.round(Math.random() * 60);
+  document.getElementById("target").innerHTML = target + "<small>PSI</small>";
 
-  var GOAL = 5.0;
-  var ZONE_HALF = 9; // percent
-  var needlePos = 50;
-  var progress = 0;
-  var done = false;
-  var t0 = performance.now();
-  var last = null;
-  var dragging = false;
+  var params = new URLSearchParams(location.search);
+  document.getElementById("room").innerHTML = Retro.icons.reactor + "<span>" + (params.get("room") || "Reactor").replace(/[<>&]/g, "") + "</span>";
 
-  function zoneCenter(t){
-    var c = 50 + Math.sin(t * 0.55) * 24 + Math.sin(t * 1.35 + 1) * 9;
-    return Math.max(ZONE_HALF + 2, Math.min(100 - ZONE_HALF - 2, c));
+  // Gauge markings, green zone and loose screws.
+  var scale = document.getElementById("scale"), svg = "";
+  function pt(deg, r){ var a = deg * Math.PI / 180; return (PIVOT[0] + Math.sin(a) * r).toFixed(1) + "," + (PIVOT[1] - Math.cos(a) * r).toFixed(1); }
+  function degOf(psi){ return -55 + psi / MAX * 110; }
+  svg += '<path d="M' + pt(degOf(target - 5), 388) + ' A388 388 0 0 1 ' + pt(degOf(target + 5), 388) + '" fill="none" stroke="#9affb5" stroke-width="40" style="filter:drop-shadow(0 0 10px #4ff08c)"/>';
+  for (var v = 0; v <= MAX; v += 5){
+    var major = v % 20 === 0;
+    svg += '<path d="M' + pt(degOf(v), 368) + ' L' + pt(degOf(v), major ? 412 : 396) + '" stroke="#f6e7bc" stroke-width="' + (major ? 6 : 4) + '" stroke-linecap="round"/>';
+    if (major){
+      var xy = pt(degOf(v), 440).split(",");
+      svg += '<text x="' + xy[0] + '" y="' + xy[1] + '" fill="#f6e7bc" text-anchor="middle" dominant-baseline="central" font-family="Lilita One, sans-serif" font-size="38" style="paint-order:stroke" stroke="#0e2a24" stroke-width="6">' + v + '</text>';
+    }
   }
+  scale.innerHTML = svg;
+  var screws = "";
+  [[30,28],[842,28],[90,200],[782,200],[15,635],[15,780],[857,635],[857,780],[30,1650],[842,1650],[205,45],[677,45]].forEach(function(s){
+    screws += '<img src="../art/valve/10-screw.webp" style="left:' + s[0] + 'px;top:' + s[1] + 'px;width:28px;height:28px" alt="">';
+  });
+  document.getElementById("screws").outerHTML = screws;
 
-  function setFromClientX(clientX){
-    var rect = track.getBoundingClientRect();
-    var pct = ((clientX - rect.left) / rect.width) * 100;
-    needlePos = Math.max(0, Math.min(100, pct));
+  // Fit the whole 900x1700 board on screen.
+  var frameEl = document.getElementById("frame"), stage = document.getElementById("stage");
+  // Short task areas crop the board instead of shrinking it: first the
+  // plaques and title go (the station already names the task above), then
+  // the hold meter. Take the first view that keeps the wheel >= ~140px.
+  var VIEWS = [[0, 1700], [395, 1640], [395, 1415]];
+  function fit(){
+    var w = innerWidth - 8, h = innerHeight - 8, pick = null, best = null;
+    VIEWS.forEach(function(v){
+      var k = Math.min(w / 900, h / (v[1] - v[0]));
+      if (!pick && k * 600 >= 140) pick = { v: v, k: k };
+      if (!best || k > best.k) best = { v: v, k: k };
+    });
+    pick = pick || best;
+    var k = pick.k, y0 = pick.v[0];
+    frameEl.style.width = 900 * k + "px"; frameEl.style.height = (pick.v[1] - y0) * k + "px";
+    frameEl.classList.toggle("cropped", y0 > 0);
+    document.getElementById("room").style.display = y0 > 0 ? "none" : "";
+    stage.style.transform = "translateY(" + (-y0 * k) + "px) scale(" + k + ")";
   }
+  addEventListener("resize", fit); fit();
 
-  track.addEventListener("pointerdown", function(e){ dragging = true; setFromClientX(e.clientX); });
-  window.addEventListener("pointermove", function(e){ if (dragging) setFromClientX(e.clientX); });
-  window.addEventListener("pointerup", function(){ dragging = false; });
+  // Turning the wheel.
+  var hit = document.getElementById("wheel-hit"), wheel = document.getElementById("wheel"), needle = document.getElementById("needle");
+  var psiEl = document.getElementById("psi"), lock = document.getElementById("lock");
+  var angle = 0, dragging = false, lastA = 0, held = 0, done = false, last = null;
+  function pointerAngle(e){
+    var r = hit.getBoundingClientRect();
+    return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
+  }
+  hit.addEventListener("pointerdown", function(e){ dragging = true; lastA = pointerAngle(e); hit.setPointerCapture(e.pointerId); });
+  hit.addEventListener("pointermove", function(e){
+    if (!dragging) return;
+    var a = pointerAngle(e), dd = a - lastA;
+    if (dd > 180) dd -= 360; if (dd < -180) dd += 360;
+    angle = Math.max(0, Math.min(360, angle + dd)); lastA = a;
+  });
+  hit.addEventListener("pointerup", function(){ dragging = false; });
+  hit.addEventListener("pointercancel", function(){ dragging = false; });
+  hit.addEventListener("keydown", function(e){
+    var step = { ArrowRight: 6, ArrowUp: 6, ArrowLeft: -6, ArrowDown: -6 }[e.key];
+    if (step){ e.preventDefault(); angle = Math.max(0, Math.min(360, angle + step)); }
+  });
 
   function frame(ts){
     if (done) return;
-    if (last === null) last = ts;
-    var dt = (ts - last) / 1000;
-    last = ts;
-    var t = (ts - t0) / 1000;
-
-    var c = zoneCenter(t);
-    zone.style.left = (c - ZONE_HALF) + "%";
-    zone.style.width = (ZONE_HALF * 2) + "%";
-    needle.style.left = needlePos + "%";
-
-    var inZone = Math.abs(needlePos - c) <= ZONE_HALF;
-    progress += inZone ? dt : -dt * 0.4;
-    progress = Math.max(0, Math.min(GOAL, progress));
-
-    progBar.style.width = (progress / GOAL * 100) + "%";
-    statusText.textContent = progress.toFixed(1) + "s / " + GOAL.toFixed(1) + "s steady";
-
-    if (progress >= GOAL){
-      complete();
+    var dt = last === null ? 0 : (ts - last) / 1000; last = ts;
+    angle = Math.max(0, angle - dt * 14);
+    var psi = Math.round(angle / 3);
+    wheel.style.transform = "rotate(" + angle + "deg)";
+    needle.style.transform = "rotate(" + degOf(psi) + "deg)";
+    psiEl.innerHTML = psi + "<small>PSI</small>";
+    hit.setAttribute("aria-valuenow", psi);
+    var inBand = Math.abs(psi - target) <= 5;
+    psiEl.classList.toggle("warn", !inBand);
+    held = inBand ? held + dt : Math.max(0, held - dt * 2);
+    Retro.meter(lock, held / 1.5);
+    if (held >= 1.5){
+      done = true;
+      document.getElementById("hold").textContent = "Stabilized";
+      Retro.finish("steady-hand", "Pressure stable");
       return;
     }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
-
-  function complete(){
-    done = true;
-    doneBanner.style.display = "block";
-    setTimeout(function(){
-      try{
-        if (window.parent && window.parent !== window){
-          window.parent.postMessage({ type: "task-complete", task: "steady-hand" }, "*");
-        }
-      }catch(e){}
-    }, 900);
-  }
 </script>
 </body>
 </html>

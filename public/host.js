@@ -55,8 +55,36 @@ function applyStaffingBadges() {
   document.querySelectorAll("[data-staffing-for]").forEach((el) => {
     const name = el.getAttribute("data-staffing-for");
     el.textContent = staffingBadgeText(name);
-    el.style.color = (lastStaffing[name] || 0) > 0 ? "var(--good)" : "var(--text-dim)";
+    el.style.color = (lastStaffing[name] || 0) > 0 ? "#1f8a52" : "#6b7f76";
   });
+  renderDeck();
+}
+
+// Ship schematic: every room in the list as a module off a central
+// corridor, lit when a terminal there is connected. It's about stations,
+// not players, so it never hints at who is where. Adapts to custom rooms.
+function renderDeck() {
+  const svg = document.getElementById("deck");
+  if (!svg) return;
+  const rooms = currentSectionList();
+  const W = 420, TW = 168, TH = 66, GX = 44, GY = 22, TOP = 24;
+  const rows = Math.ceil(rooms.length / 2);
+  const H = TOP * 2 + rows * TH + (rows - 1) * GY;
+  const cx = W / 2, x0 = cx - GX / 2 - TW, x1 = cx + GX / 2;
+  let out = `<path d="M${cx} ${TOP - 10}V${H - TOP + 10}" stroke="#2d5a4d" stroke-width="16" stroke-linecap="round"/>`;
+  rooms.forEach((name, i) => {
+    const left = i % 2 === 0, x = left ? x0 : x1, y = TOP + Math.floor(i / 2) * (TH + GY);
+    const on = (lastStaffing[name] || 0) > 0;
+    const label = name.length > 13 ? name.slice(0, 12) + "…" : name;
+    const status = on ? (lastRooms[name] && lastRooms[name] !== name ? lastRooms[name] : "Connected") : "Waiting";
+    out += `<path d="M${left ? x + TW : x} ${y + TH / 2}H${cx}" stroke="#2d5a4d" stroke-width="8"/>` +
+      `<rect x="${x}" y="${y}" width="${TW}" height="${TH}" rx="12" fill="${on ? "#1c5a42" : "#183a33"}" stroke="${on ? "#8dffb4" : "#c2ac80"}" stroke-width="3"/>` +
+      `<circle cx="${x + 20}" cy="${y + TH / 2}" r="8" fill="${on ? "#a5ffc2" : "#3c5a50"}"${on ? ' style="filter:drop-shadow(0 0 6px #66ed9c)"' : ""}/>` +
+      `<text x="${x + 36}" y="${y + 29}" font-size="17" fill="#f6e7bc">${escapeHtml(label)}</text>` +
+      `<text x="${x + 36}" y="${y + 50}" font-size="12" fill="${on ? "#a5ffc2" : "#9fb5aa"}" letter-spacing="1">${escapeHtml((status.length > 16 ? status.slice(0, 15) + "…" : status).toUpperCase())}</text>`;
+  });
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.innerHTML = out;
 }
 
 function renderPresetSections() {
@@ -72,6 +100,7 @@ function renderPresetSections() {
       sectionsDirty = true;
       if (cb.checked) checkedPresets.add(name);
       else checkedPresets.delete(name);
+      renderDeck();
     });
     const span = document.createElement("span");
     span.textContent = name;
@@ -298,7 +327,7 @@ socket.on("meeting:phase", (payload) => {
 socket.on("meeting:ended", () => hide($("#meetingPanel")));
 
 socket.on("game:ended", ({ winner, reason, reveal }) => {
-  $("#gameoverTitle").textContent = winner === "crew" ? "Crew Wins" : "Impostor Wins";
+  $("#gameoverTitle").textContent = winner === "crew" ? "Crew Wins" : "Imposter Wins";
   $("#gameoverReason").textContent = reason || "";
   const list = $("#gameoverReveal");
   list.innerHTML = "";

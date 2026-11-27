@@ -105,7 +105,7 @@
   .role-cover{ padding: 14px 0; }
   .role-cover .ic{ font-size: 48px; line-height: 1; margin-bottom: 8px; }
 
-  /* Press-and-hold control: looks identical for crew and Impostor. touch-action
+  /* Press-and-hold control: looks identical for crew and Imposter. touch-action
      and the fill keep a long press from scrolling and show it's working. */
   .peek-btn{ width: 100%; margin-top: 10px; padding: 12px; font-size: 12px; user-select: none; touch-action: none; background: var(--seam); }
   .peek-btn.holding{ box-shadow: inset 0 0 0 2px var(--section-color); }
@@ -114,7 +114,7 @@
   .welcome-line{ font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 24px; text-align: center; margin: 0 0 10px; text-wrap: balance; }
   .task-eyebrow{ font-size: 10.5px; letter-spacing: 0.2em; color: var(--text-dim); text-transform: uppercase; text-align: center; margin-bottom: 4px; }
   .task-line{ font-size: 14.5px; line-height: 1.5; text-align: center; margin: 0 0 16px; }
-  /* Some real tasks (Power Cycle, Steady Hand) are drag/hold mini-games
+  /* Some real tasks (Power Cycle, Valve Dial) are drag/hold mini-games
      that deliberately block touch-scroll inside their own iframe, same as
      the practice versions. If that iframe were tall enough to fill the
      whole screen, Sabotage/Log Out below it could end up unreachable —
@@ -367,6 +367,67 @@
     .role-badge{ width: 84px; height: 84px; margin-bottom: 4px; }
     .role-title{ font-size: 20px; margin-bottom: 4px; }
   }
+  /* Phone-first, 13-slide tutorial. Keep navigation outside the swipe area. */
+  #overlay-tutorial { padding: 12px; }
+  #overlay-tutorial .panel { position:relative; max-width:440px; height:min(560px, calc(100dvh - 24px)); max-height:calc(100dvh - 24px); padding:60px 16px 14px; display:flex; flex-direction:column; overflow:hidden; }
+  #overlay-tutorial .tutorial-close-btn { position:absolute; top:8px; right:10px; left:auto; width:auto; min-height:44px; min-width:72px; font-size:13px; opacity:1; }
+  #tutorialEyebrow { flex:none; font-size:11px; margin-bottom:8px; }
+  #tutorialSlideBody { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; gap:10px; touch-action:pan-y pinch-zoom; }
+  #tutorialSlideBody h2 { margin:0; text-align:center; font-size:23px; line-height:1.12; }
+  #tutorialSlideBody .tutorial-icon-big { font-size:48px; margin:0; }
+  .tutorial-copy { margin:0; text-align:center; font-family:Arial,sans-serif; font-size:15px; line-height:1.5; color:var(--text); }
+  .tutorial-copy span { display:block; }
+  .tutorial-art { display:flex; flex-direction:column; justify-content:center; gap:5px; }
+  .tutorial-diagram { display:flex; justify-content:center; gap:7px; }
+  .tutorial-mini { flex:1; min-width:0; min-height:76px; border:1px solid #6cc7ff80; border-radius:12px; background:#111e29; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; padding:8px 4px; text-align:center; }
+  .tutorial-mini b { font:700 20px Arial,sans-serif; color:#e6f6ff; }
+  .tutorial-mini span { font:700 10px/1.25 Arial,sans-serif; }
+  .tutorial-mini.green { border-color:#3ddc84; color:#3ddc84; }
+  .tutorial-mini.danger { border-color:#ff5252; color:#ff8888; }
+  .tutorial-mini.amber { border-color:#ffb020; color:#ffcb65; }
+  .tutorial-mini .tc-icon { width:60px; height:60px; }
+  .tutorial-demo-note { font:12px/1.3 Arial,sans-serif; text-align:center; color:var(--text-dim); }
+  .tutorial-map { width:100%; height:100px; }
+  #overlay-tutorial .tutorial-nav { flex:none; display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
+  #tutorialDots { grid-column:1 / -1; grid-row:1; display:flex; justify-content:center; gap:0; }
+  #tutorialDots button { background:none; border:0; padding:0; width:22px; height:28px; display:grid; place-items:center; }
+  #tutorialDots button::after { content:''; width:6px; height:6px; border-radius:50%; background:#71808c; }
+  #tutorialDots button.on::after { background:#6cc7ff; box-shadow:0 0 6px #6cc7ff; }
+  #tutorialBackBtn, #tutorialNextBtn { min-height:44px; width:100%; margin:0; }
+  #tutorialBackBtn:disabled { opacity:.35; }
+  #overlay-tutorial button:focus-visible { outline:2px solid #6cc7ff; outline-offset:2px; }
+  @media(max-width:360px) { .tutorial-copy{font-size:13px} #tutorialSlideBody h2{font-size:20px} #tutorialDots button{width:19px} }
+  @media(max-height:580px) { #overlay-tutorial .panel{padding-top:52px} #tutorialSlideBody{gap:6px} #tutorialSlideBody .tutorial-icon-big{font-size:34px} .tutorial-mini{min-height:60px} .tutorial-map{height:72px} .tutorial-mini .tc-icon{width:44px;height:44px} }
+
+  /* Retro Explorer: reuse the shared shaded art, keep all content live. */
+  #overlay-tutorial { background:rgba(7,28,25,.94); color:#173f37; font-family:'Trebuchet MS',Arial,sans-serif; }
+  #overlay-tutorial .panel { isolation:isolate; border:7px solid #28594f; border-radius:28px; padding:62px 15px 25px; background:#e7d0a2 url('art/valve/02-ivory-panel.webp') center/100% 100% no-repeat; box-shadow:inset 0 0 0 2px #91a28a,0 18px 50px #0009; }
+  #overlay-tutorial .panel::after { content:''; position:absolute; height:13px; bottom:3px; left:25px; right:25px; z-index:-1; background:url('art/valve/14-hazard-strip.webp') center/100% 100% no-repeat; border-radius:4px; }
+  #overlay-tutorial .tutorial-close-btn { width:48px; min-width:48px; height:48px; padding:0; top:7px; right:8px; border:0; background:url('art/valve/09-close-button.webp') center/100% 100% no-repeat; box-shadow:none; color:transparent; font-size:0; }
+  #tutorialEyebrow { position:absolute; top:13px; left:16px; right:69px; height:36px; display:grid; place-items:center; padding:0 12px; margin:0; color:#20463b; background:url('art/valve/04-room-plaque.webp') center/100% 100% no-repeat; font:bold 11px 'Trebuchet MS',Arial,sans-serif; letter-spacing:.1em; }
+  #tutorialSlideBody { gap:9px; }
+  #tutorialSlideBody h2 { background:url('art/valve/03-title-plate.webp') center/100% 100% no-repeat; padding:12px 12px; border-radius:14px; color:#ffebbb; font-family:'Trebuchet MS',Arial,sans-serif; font-size:21px; font-weight:900; text-shadow:0 2px 1px #102d27; }
+  #tutorialSlideBody .tutorial-icon-big { align-self:center; min-width:74px; padding:6px 14px; font-size:39px; border-radius:18px; background:#19483b; border:3px solid #b6a581; box-shadow:inset 0 3px 9px #0008,0 2px 0 #fff7; }
+  #overlay-tutorial .tutorial-copy { color:#183f35; font-family:'Trebuchet MS',Arial,sans-serif; font-weight:700; font-size:14px; line-height:1.5; }
+  #overlay-tutorial .tutorial-mini { background:linear-gradient(#224c40,#103329); border:4px solid #c2ac80; border-radius:15px; box-shadow:inset 0 3px 8px #0009,0 2px 1px #785e3b; color:#ffe8b6; }
+  #overlay-tutorial .tutorial-mini b { color:#c1ffd3; font-family:'Trebuchet MS',Arial,sans-serif; text-shadow:0 0 8px #60dc9a55; }
+  #overlay-tutorial .tutorial-mini.green { border-color:#83af83; }
+  #overlay-tutorial .tutorial-mini.danger { border-color:#bb6947; }
+  #overlay-tutorial .tutorial-mini.amber { border-color:#d9a128; }
+  #overlay-tutorial .tutorial-demo-note { color:#36594c; font-weight:700; }
+  #overlay-tutorial .tutorial-map { background:#153c33; border:4px solid #c2ac80; border-radius:15px; padding:5px; }
+  #overlay-tutorial .tutorial-nav { margin-top:8px; gap:6px; }
+  #tutorialDots button { border-radius:0; box-shadow:none; }
+  #tutorialDots button::after { width:7px; height:7px; background:#577466; box-shadow:inset 0 1px 2px #0008; border:1px solid #b9a278; }
+  #tutorialDots button.on::after { background:#a6ffd0; box-shadow:0 0 5px #0e9f59; border-color:#386248; }
+  #overlay-tutorial #tutorialBackBtn, #overlay-tutorial #tutorialNextBtn { border:0; border-radius:13px; color:#163e33; font:bold 15px 'Trebuchet MS',Arial,sans-serif; letter-spacing:.02em; box-shadow:none; background-position:center; background-size:100% 100%; background-repeat:no-repeat; }
+  #tutorialBackBtn { background-image:url('art/keypad/key-cream-normal.webp'); }
+  #tutorialBackBtn:active { background-image:url('art/keypad/key-cream-pressed.webp'); }
+  #tutorialNextBtn { background-image:url('art/keypad/key-yellow-normal.webp'); }
+  #tutorialNextBtn:active { background-image:url('art/keypad/key-yellow-pressed.webp'); }
+  #overlay-tutorial button:focus-visible { outline:3px solid #007c61; outline-offset:2px; }
+  @media(max-width:360px) { #overlay-tutorial .tutorial-copy{font-size:12px} #tutorialSlideBody h2{font-size:18px;padding:10px} #overlay-tutorial .panel{padding-left:10px;padding-right:10px} }
+  @media(max-height:580px) { #overlay-tutorial .panel{padding-top:55px;padding-bottom:20px} #tutorialSlideBody{gap:5px} #tutorialSlideBody .tutorial-icon-big{font-size:28px;padding:3px 10px} #tutorialSlideBody h2{padding:8px} #overlay-tutorial .tutorial-mini{min-height:52px;padding:5px 3px} #overlay-tutorial .tutorial-nav{margin-top:5px} }
 </style>
 </head>
 <body>
@@ -650,17 +711,17 @@
     <div class="eyebrow">Welcome, <span id="pinRevealName"></span></div>
     <h2>Your PIN</h2>
     <div class="pin-display" id="pinRevealValue" style="font-family:'Rajdhani',sans-serif;font-weight:700;font-size:46px;text-align:center;letter-spacing:0.15em;color:var(--accent);margin:10px 0;">---</div>
-    <p class="hint center">You'll need to enter this every time on any station terminal tonight — for tasks, sabotage, voting, all of it. Nobody else can act as you without it, so it's what keeps anyone from peeking at who the Impostor is.</p>
+    <p class="hint center">You'll need to enter this every time on any station terminal tonight — for tasks, sabotage, voting, all of it. Nobody else can act as you without it, so it's what keeps anyone from peeking at who the Imposter is.</p>
     <p class="hint center">Don't have a good memory for numbers? Jot it down on a scrap of paper now — there's no "forgot PIN" link, just ask the host to reset it for you if you lose it.</p>
     <button id="pinRevealContinueBtn" class="primary block mt">Got it</button>
   </div>
 </div>
 
-<div class="overlay" id="overlay-tutorial" hidden>
+<div class="overlay" id="overlay-tutorial" role="dialog" aria-modal="true" aria-labelledby="tutorialHeading" hidden>
   <div class="panel">
     <button class="corner-btn tutorial-close-btn" id="tutorialCloseBtn" aria-label="Close tutorial">✕ Close</button>
-    <div class="eyebrow" id="tutorialEyebrow">Tutorial · 1 of 7</div>
-    <div id="tutorialSlideBody"></div>
+    <div class="eyebrow" id="tutorialEyebrow">Tutorial · 1 of 13</div>
+    <div id="tutorialSlideBody" aria-live="polite" aria-atomic="true"></div>
     <div class="tutorial-nav">
       <button id="tutorialBackBtn" class="secondary-btn" hidden>← Back</button>
       <div class="tutorial-dots" id="tutorialDots"></div>

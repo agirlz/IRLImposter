@@ -70,7 +70,7 @@ run(async () => {
   };
   const leaks = async (page) => {
     const text = (await page.evaluate(() => document.body.innerText)).toLowerCase();
-    return text.includes("impostor") || text.includes("crewmate") || text.includes("sabotage");
+    return text.includes("impostor") || text.includes("imposter") || text.includes("crewmate") || text.includes("sabotage");
   };
   const holdFor = async (page, sel, ms) => {
     const bb = await page.locator(sel).boundingBox();
@@ -112,7 +112,7 @@ run(async () => {
   await sleep(1200);
   check("A quick tap doesn't open Private", !(await pg.isVisible("#overlay-private")));
   await holdFor(pg, "#privateHoldBtn", 1150);
-  check("Holding opens Private with role and Sabotage", (await pg.textContent("#privateRole")).includes("Impostor") && await pg.isVisible("#sabotageFab"));
+  check("Holding opens Private with role and Sabotage", (await pg.textContent("#privateRole")).includes("Imposter") && await pg.isVisible("#sabotageFab"));
   await pg.click("#privateCloseBtn");
   check("Hide clears the role from the page", !(await leaks(pg)));
   await pg.click("#logoutBtn");

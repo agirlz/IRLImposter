@@ -1,0 +1,258 @@
+/* IRL Imposter's "retro console" look: chunky cream panels in a teal hull,
+   screws, orange bumpers, glowing green readouts and a hazard stripe.
+   Task games load it after style.css on <html class="task-page retro">;
+   the landing page and host dashboard use it on <html class="retro">.
+   Every task still fits the station's task area without scrolling: the
+   decoration gives way first on short screens (see the end of this file). */
+@import url('https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:ital,wght@0,700;0,800;0,900;1,700&display=swap');
+
+.retro{
+  --cream: #e8dbbd;
+  --cream-hi: #f5ecd6;
+  --cream-lo: #d2c09b;
+  --cream-edge: #a38f6a;
+  --hull: #2c5856;
+  --hull-hi: #3c6d6a;
+  --hull-lo: #1f4241;
+  --teal: #2b5755;
+  --teal-hi: #3a6b68;
+  --teal-deep: #183634;
+  --ink: #1e3332;
+  --orange: #e8692c;
+  --orange-hi: #ff8a4c;
+  --orange-lo: #a9441a;
+  --yellow: #f2b434;
+  --yellow-hi: #ffd468;
+  --yellow-lo: #a8750f;
+  --lcd: #133a2e;
+  --lcd-hi: #1d4d3c;
+  --glow: #7dffaa;
+  --glow-dim: #2f6b4c;
+  --red: #e8634f;
+  --display: 'Lilita One', 'Arial Rounded MT Bold', 'Trebuchet MS', system-ui, sans-serif;
+  --body: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+}
+.retro body{
+  background: radial-gradient(ellipse 700px 500px at 50% 0%, #2f5553 0%, transparent 70%), #183331;
+  color: var(--ink);
+  font-family: var(--body);
+}
+.task-page.retro body{ padding: 5px; }
+
+/* ---- Bits used everywhere ---- */
+/* Four screws in the corners of anything with .screws. */
+.retro .screws{
+  background-image:
+    radial-gradient(circle at 10px 10px, #5d5444 0 1.5px, #a99a7a 2px 4px, rgba(0,0,0,0.25) 4.5px, transparent 5.5px),
+    radial-gradient(circle at calc(100% - 10px) 10px, #5d5444 0 1.5px, #a99a7a 2px 4px, rgba(0,0,0,0.25) 4.5px, transparent 5.5px),
+    radial-gradient(circle at 10px calc(100% - 10px), #5d5444 0 1.5px, #a99a7a 2px 4px, rgba(0,0,0,0.25) 4.5px, transparent 5.5px),
+    radial-gradient(circle at calc(100% - 10px) calc(100% - 10px), #5d5444 0 1.5px, #a99a7a 2px 4px, rgba(0,0,0,0.25) 4.5px, transparent 5.5px);
+}
+.retro .vent{
+  width: 34px; height: 22px; flex: none; border-radius: 4px;
+  background: repeating-linear-gradient(180deg, #102a28 0 4px, transparent 4px 8px);
+  opacity: 0.85;
+}
+.retro .cream-plate{
+  background: linear-gradient(180deg, var(--cream-hi), var(--cream) 45%, var(--cream-lo));
+  border: 3px solid var(--cream-edge); border-radius: 14px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), inset 0 -3px 0 rgba(0,0,0,0.1), 0 3px 0 rgba(0,0,0,0.25);
+}
+.retro .teal-plate{
+  background: linear-gradient(180deg, var(--teal-hi), var(--teal) 50%, var(--teal-deep));
+  border: 3px solid #102826; border-radius: 16px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.12), 0 3px 0 rgba(0,0,0,0.25);
+}
+.retro .hazard{
+  height: 14px; flex: none; border-radius: 4px;
+  background: repeating-linear-gradient(135deg, var(--yellow) 0 10px, #1b2a28 10px 20px);
+  box-shadow: inset 0 2px 3px rgba(0,0,0,0.45);
+}
+/* Glowing green LCD: <div class="lcd screws"><div class="lcd-screen">…</div></div> */
+.retro .lcd{
+  position: relative; padding: 8px; border-radius: 16px;
+  background: linear-gradient(180deg, var(--teal-hi), var(--teal-deep)); border: 3px solid #102826;
+}
+.retro .lcd-screen{
+  position: relative; border-radius: 10px; padding: 6px 12px; text-align: center; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, var(--lcd-hi), var(--lcd) 75%);
+  border: 2px solid #0b221b; box-shadow: inset 0 3px 8px rgba(0,0,0,0.6);
+  font-family: var(--display); color: var(--glow); letter-spacing: 0.05em; text-transform: uppercase;
+  text-shadow: 0 0 8px rgba(125,255,170,0.6);
+}
+.retro .lcd-screen::after{
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: repeating-linear-gradient(180deg, rgba(0,0,0,0.16) 0 1px, transparent 1px 3px);
+}
+.retro .lcd-screen .big{ font-size: 26px; line-height: 1.05; }
+.retro .lcd-screen .small{ font-size: 13px; opacity: 0.9; }
+.retro .lcd-screen.warn{ color: var(--yellow-hi); text-shadow: 0 0 8px rgba(255,212,104,0.55); }
+.retro .lcd-row{ display: flex; align-items: stretch; gap: 8px; }
+.retro .lcd-row > .lcd-screen{ flex: 1; }
+
+/* Segmented meter inside an LCD: <div class="segs" data-segs="10"></div> */
+.retro .segs{ display: flex; gap: 4px; padding: 3px; margin-top: 5px; border-radius: 999px; border: 2px solid var(--glow-dim); }
+.retro .segs i{ flex: 1; height: 12px; border-radius: 3px; background: rgba(125,255,170,0.12); transition: background 0.12s, box-shadow 0.12s; }
+.retro .segs i:first-child{ border-radius: 999px 3px 3px 999px; }
+.retro .segs i:last-child{ border-radius: 3px 999px 999px 3px; }
+.retro .segs i.on{ background: var(--glow); box-shadow: 0 0 6px rgba(125,255,170,0.7); }
+
+/* Chunky push buttons. */
+.retro .btn-yellow, .retro .btn-teal, .retro .btn-cream{
+  font-family: var(--display); font-weight: 400; letter-spacing: 0.03em; text-transform: uppercase;
+  border-radius: 16px; padding: 12px 16px; font-size: 20px; cursor: pointer;
+  transition: transform 0.08s, box-shadow 0.08s, filter 0.1s;
+}
+.retro .btn-yellow, .retro .btn-yellow:hover{
+  color: #2c1d03; background: linear-gradient(180deg, var(--yellow-hi), var(--yellow) 60%, #e0a024);
+  border: 3px solid var(--yellow-lo); box-shadow: inset 0 3px 0 rgba(255,255,255,0.45), 0 5px 0 #7d560a;
+}
+.retro .btn-teal, .retro .btn-teal:hover{
+  color: var(--cream-hi); background: linear-gradient(180deg, #4a8a84, var(--teal) 70%);
+  border: 3px solid #12302e; box-shadow: inset 0 3px 0 rgba(255,255,255,0.18), 0 5px 0 #0d2322;
+}
+.retro .btn-cream, .retro .btn-cream:hover{
+  color: var(--ink); background: linear-gradient(180deg, var(--cream-hi), var(--cream-lo));
+  border: 3px solid var(--cream-edge); box-shadow: inset 0 3px 0 rgba(255,255,255,0.6), 0 5px 0 #7c6b4c;
+}
+.retro .btn-yellow:active, .retro .btn-teal:active, .retro .btn-cream:active{ transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255,255,255,0.3), 0 1px 0 rgba(0,0,0,0.4); }
+
+/* ---- Task console ---- */
+.task-page.retro .rig{
+  position: relative; max-width: 440px; max-height: 640px;
+  background: linear-gradient(180deg, var(--hull-hi), var(--hull) 30%, var(--hull-lo));
+  border: 3px solid #0f2725; border-radius: 26px; padding: 7px 9px 8px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.12), 0 14px 30px -10px rgba(0,0,0,0.7);
+  display: flex; flex-direction: column; gap: 7px;
+}
+.task-page.retro .rig > *{ flex: none; }
+.task-page.retro .rig > .panel, .task-page.retro .rig > .grow{ flex: 1 1 auto; min-height: 0; }
+/* Orange bumpers on the sides. */
+.task-page.retro .rig::before, .task-page.retro .rig::after{
+  content: ""; position: absolute; top: 34%; width: 9px; height: 64px; border-radius: 5px;
+  background: repeating-linear-gradient(180deg, transparent 0 8px, rgba(0,0,0,0.18) 8px 10px), linear-gradient(90deg, var(--orange-hi), var(--orange));
+  border: 2px solid var(--orange-lo);
+}
+.task-page.retro .rig::before{ left: -7px; }
+.task-page.retro .rig::after{ right: -7px; }
+
+.retro .rig-head{ display: flex; align-items: center; gap: 8px; }
+.retro .rig-head .room-tag{ margin: 0 auto; }
+.retro .room-tag{
+  display: inline-flex; align-items: center; gap: 9px; padding: 4px 16px 4px 6px; min-width: 0;
+  background: linear-gradient(180deg, var(--cream-hi), var(--cream-lo)); border: 3px solid var(--cream-edge); border-radius: 13px;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), 0 2px 0 rgba(0,0,0,0.25);
+  font-family: var(--display); font-size: 17px; letter-spacing: 0.04em; color: var(--teal-deep); text-transform: uppercase; white-space: nowrap;
+}
+.retro .room-icon{
+  width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; flex: none;
+  background: var(--teal); color: var(--yellow-hi); box-shadow: inset 0 -2px 0 rgba(0,0,0,0.3);
+}
+.retro .room-icon svg{ width: 19px; height: 19px; }
+.retro .room-name{ overflow: hidden; text-overflow: ellipsis; padding-left: 9px; border-left: 2px solid rgba(30,51,50,0.35); }
+.retro .done-lamp{
+  width: 34px; height: 34px; border-radius: 10px; flex: none; display: grid; place-items: center;
+  background: linear-gradient(180deg, var(--orange-hi), var(--orange)); border: 3px solid var(--orange-lo);
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), 0 2px 0 rgba(0,0,0,0.3);
+  color: #fff3e6; font-family: var(--display); font-size: 16px;
+}
+.retro .done-lamp::before{ content: "!"; }
+.retro .done-lamp.on{ background: linear-gradient(180deg, #a8ffc8, #3fd47e); border-color: #1f7a48; color: #0d3a22; }
+.retro .done-lamp.on::before{ content: "✓"; }
+
+.retro .rig-title{
+  margin: 0; padding: 5px 30px; text-align: center;
+  font-family: var(--display); font-weight: 400; font-size: 30px; line-height: 1.1;
+  letter-spacing: 0.02em; text-transform: uppercase; color: var(--cream-hi);
+  text-shadow: 0 2px 0 rgba(0,0,0,0.35);
+}
+.retro .rig-sub{
+  margin: 0; padding: 5px 14px; text-align: center;
+  font-family: var(--body); font-weight: 800; font-size: 15px; line-height: 1.2; color: var(--ink);
+}
+
+/* The game area: a cream frame around a teal well (default), or plain cream. */
+.task-page.retro .rig .panel{
+  position: relative; margin: 0; padding: 10px; border-radius: 18px;
+  background: linear-gradient(180deg, var(--teal), var(--teal-deep)); border: 3px solid #102826;
+  box-shadow: inset 0 4px 12px rgba(0,0,0,0.4), 0 0 0 4px var(--cream), 0 0 0 7px var(--cream-edge);
+  margin: 4px 4px;
+  color: var(--cream-hi);
+}
+.task-page.retro .rig .panel.cream{
+  background: linear-gradient(180deg, var(--cream-hi), var(--cream) 50%, var(--cream-lo));
+  border-color: var(--cream-edge); box-shadow: inset 0 2px 0 rgba(255,255,255,0.6), inset 0 -3px 0 rgba(0,0,0,0.1);
+  margin: 0; color: var(--ink);
+}
+.retro .lcd .vent{ position: absolute; top: 50%; translate: 0 -50%; }
+
+/* "Complete" stamp over the whole console. */
+.retro .stamp{
+  position: absolute; inset: 0; display: none; place-items: center; z-index: 5;
+  background: rgba(12,30,28,0.55); border-radius: 24px;
+}
+.retro .stamp div{
+  font-family: var(--display); font-size: 30px; color: var(--glow); text-transform: uppercase; letter-spacing: 0.04em; text-align: center;
+  padding: 10px 22px; border: 4px solid var(--glow); border-radius: 16px; background: var(--lcd);
+  transform: rotate(-6deg) scale(0.6); opacity: 0;
+  box-shadow: 0 0 30px rgba(125,255,170,0.45); text-shadow: 0 0 12px rgba(125,255,170,0.7);
+  transition: transform 0.25s cubic-bezier(.2,1.6,.4,1), opacity 0.2s;
+}
+.retro .stamp.show{ display: grid; }
+.retro .stamp.show div{ transform: rotate(-6deg) scale(1); opacity: 1; }
+
+/* ---- Short task areas: decoration goes first, the game keeps its room ---- */
+@media (max-height: 620px){
+  .task-page.retro .rig{ gap: 5px; padding: 5px 7px 6px; }
+  .task-page.retro .rig-title{ font-size: 24px; padding: 3px 26px; }
+  .task-page.retro .rig-sub{ font-size: 13px; padding: 3px 10px; }
+  .task-page.retro .room-tag{ font-size: 14px; padding: 2px 12px 2px 4px; }
+  .task-page.retro .room-icon, .task-page.retro .done-lamp{ width: 24px; height: 24px; border-radius: 7px; }
+  .task-page.retro .room-icon svg{ width: 16px; height: 16px; }
+  .task-page.retro .lcd{ padding: 5px; border-radius: 13px; }
+  .task-page.retro .lcd-screen{ padding: 3px 10px; }
+  .task-page.retro .lcd-screen .big{ font-size: 21px; }
+  .task-page.retro .hazard{ height: 9px; }
+}
+@media (max-height: 500px){
+  .task-page.retro .rig-sub, .task-page.retro .rig .hazard{ display: none; }
+}
+@media (max-height: 420px){
+  .task-page.retro .rig-head, .task-page.retro .vent{ display: none; }
+  .task-page.retro .rig-title{ font-size: 19px; padding: 1px 20px; }
+  .task-page.retro .lcd-screen .big{ font-size: 18px; }
+  .task-page.retro .lcd-screen .small{ font-size: 11px; }
+}
+@media (max-height: 340px){
+  .task-page.retro .rig-title{ display: none; }
+}
+
+/* ---- Painted boards (retro-board.js): sprite art on a fixed design stage
+   900 wide, scaled to fit the task area. ---- */
+.board-page, .board-page body{ height: 100%; margin: 0; overflow: hidden; }
+.task-page.retro.board-page body{ padding: 0; display: grid; place-items: center; }
+.board-page #frame{ position: relative; flex: none; overflow: hidden; }
+.board-page #frame.cropped{ border-radius: 18px; }
+.board-page #frame .stamp{ border-radius: 30px; }
+.board-page #stage{ position: absolute; left: 0; top: 0; width: 900px; transform-origin: 0 0; }
+.board-page .sp{ position: absolute; display: block; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.board-page .nine{ position: absolute; box-sizing: border-box; border-style: solid; pointer-events: none; }
+.board-page .t{ position: absolute; display: grid; place-items: center; text-align: center; pointer-events: none; white-space: nowrap; }
+.board-page .display{ font-family: var(--display); text-transform: uppercase; letter-spacing: 0.03em; }
+.board-page .ink{ color: #183634; }
+.board-page .cream{ color: #f6e7bc; text-shadow: 0 4px 0 rgba(6,24,20,0.55); }
+.board-page .crt{ font-family: var(--display); color: #a9ffc4; text-shadow: 0 0 14px rgba(56,216,124,0.85); letter-spacing: 0.05em; text-transform: uppercase; }
+.board-page .crt.warn{ color: #ffd468; text-shadow: 0 0 14px rgba(255,170,40,0.75); }
+.board-page .crt.bad{ color: #ffb08a; text-shadow: 0 0 14px rgba(255,110,60,0.8); }
+.board-page .plaque{ gap: 18px; grid-auto-flow: column; justify-content: center; }
+.board-page .plaque svg{ width: 50px; height: 50px; }
+/* A painted key: two stacked sprites (resting / pushed in) and a live label. */
+.board-page .pkey{ position: absolute; border: 0; padding: 0; margin: 0; background: none; color: #183634; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.board-page .pkey img{ position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.board-page .pkey .down{ visibility: hidden; }
+.board-page .pkey.pressed .up{ visibility: hidden; }
+.board-page .pkey.pressed .down{ visibility: visible; }
+.board-page .pkey .lbl{ position: absolute; inset: 0; display: grid; place-items: center; padding-bottom: 6px; font-family: var(--display); line-height: 1; pointer-events: none; }
+.board-page .pkey.pressed .lbl{ transform: translateY(5px); }
+.board-page .pkey:focus-visible{ outline: 6px solid #adffd2; outline-offset: 2px; border-radius: 30px; }

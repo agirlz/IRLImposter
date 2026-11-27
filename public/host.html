@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="retro painted">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IRL Imposter — Host</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="retro.css">
+<link rel="stylesheet" href="painted.css">
 <style>
-  body{ max-width: 720px; margin: 0 auto; }
-  .wrap{ max-width: 640px; }
+  .painted .hull{ max-width: 560px; }
   select{
     width: 100%;
     font-family: 'JetBrains Mono', monospace;
@@ -34,6 +35,7 @@
 </style>
 </head>
 <body>
+<div class="hull">
 <div class="wrap">
   <div class="eyebrow">IRL Imposter</div>
   <h1 class="title">Host Dashboard</h1>
@@ -44,6 +46,12 @@
       <span class="pill" id="phasePill"><span class="dot"></span><span id="phaseText">Lobby</span></span>
     </div>
     <p class="hint mt" id="joinHint"></p>
+  </section>
+
+  <section class="panel" id="deckPanel">
+    <h2>Ship stations</h2>
+    <svg class="deck" id="deck" role="img" aria-label="Rooms and whether each has a terminal connected"></svg>
+    <p class="hint">A lit room has a terminal connected. This shows the stations, not where players are.</p>
   </section>
 
   <section class="panel" id="lobbyPanel">
@@ -108,6 +116,7 @@
     <ul class="player-list" id="gameoverReveal"></ul>
     <button id="resetBtn" class="block mt">Reset for a new round</button>
   </section>
+</div>
 </div>
 
 <script src="config.js"></script>

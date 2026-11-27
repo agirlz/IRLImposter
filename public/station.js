@@ -536,7 +536,7 @@ function submitLoginPin(pin) {
 // Illustrated role reveal — a picture first, so nobody needs to read to know
 // their role. Original artwork only (not a recreation of any licensed
 // character): a green "officer" figure for Crewmate, a dark cloaked
-// silhouette with glowing eyes and a pointing hand for Impostor.
+// silhouette with glowing eyes and a pointing hand for Imposter.
 // ---------------------------------------------------------------------------
 const CREW_BADGE_SVG = `<svg viewBox="0 0 200 200" width="100%" height="100%">
   <circle cx="100" cy="100" r="92" fill="rgba(61,220,132,0.07)" stroke="#3ddc84" stroke-width="3" opacity="0.5"/>
@@ -564,7 +564,7 @@ const IMPOSTOR_BADGE_SVG = `<svg viewBox="0 0 200 200" width="100%" height="100%
 </svg>`;
 // A role never shows unless someone's actively asking for it. Screens get
 // glanced at from across the room, so the default view is identical for crew
-// and Impostor, and seeing a role takes a deliberate press and hold.
+// and Imposter, and seeing a role takes a deliberate press and hold.
 function bindHold(btn, { delay = 0, onShow, onRelease }) {
   let timer = null;
   btn.addEventListener("pointerdown", (e) => {
@@ -603,7 +603,7 @@ bindHold($("#roleHoldBtn"), {
 });
 
 // Same idea once a round's underway: the private screen holds your role and,
-// for the Impostor, Sabotage. It closes by itself so it can't be left showing.
+// for the Imposter, Sabotage. It closes by itself so it can't be left showing.
 const PRIVATE_HOLD_MS = 1000;
 const PRIVATE_AUTOHIDE_MS = 8000;
 let privateTimer = null;
@@ -624,7 +624,7 @@ bindHold($("#privateHoldBtn"), {
   delay: PRIVATE_HOLD_MS,
   onShow: () => {
     const impostor = state.currentRole === "impostor";
-    $("#privateRole").textContent = impostor ? "You're the Impostor" : "You're a Crewmate";
+    $("#privateRole").textContent = impostor ? "You're the Imposter" : "You're a Crewmate";
     $("#privateRole").className = "role-title " + (impostor ? "impostor" : "crew");
     $("#privateNote").textContent = impostor ? "Blend in. Sabotage when the moment's right." : "Finish your tasks and watch for anything suspicious.";
     $("#sabotageFab").hidden = !impostor;
@@ -637,7 +637,7 @@ $("#privateCloseBtn").addEventListener("click", closePrivate);
 function renderRoleReveal() {
   if (state.currentRole === "impostor") {
     $("#roleRevealBadge").innerHTML = IMPOSTOR_BADGE_SVG;
-    $("#roleRevealTitle").textContent = "You're the Impostor";
+    $("#roleRevealTitle").textContent = "You're the Imposter";
     $("#roleRevealTitle").className = "role-title impostor";
     $("#roleRevealText").textContent = "Blend in with the crew, sabotage the ship, and don't let anyone figure out it's you. Log in at any station for a cover task, and tag Crewmates in person — just a touch, no phrase needed.";
   } else {
@@ -861,136 +861,224 @@ $("#lobbyContinueBtn").addEventListener("click", () => {
 // so Back/Next/dots/Close all come from one shared bit of navigation logic
 // instead of being wired by hand per slide.
 // ---------------------------------------------------------------------------
+const TUTORIAL_ROLE_ART = ["<svg class=\"tc-icon\" viewBox=\"0 0 100 100\">\n            <circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"none\" stroke=\"#3ddc84\" stroke-width=\"3\" opacity=\"0.5\"/>\n            <rect x=\"40\" y=\"64\" width=\"7\" height=\"15\" rx=\"2.5\" fill=\"#123822\" stroke=\"#3ddc84\" stroke-width=\"2\"/>\n            <rect x=\"53\" y=\"64\" width=\"7\" height=\"15\" rx=\"2.5\" fill=\"#123822\" stroke=\"#3ddc84\" stroke-width=\"2\"/>\n            <path d=\"M33 45 C33 34 41 28 50 28 C59 28 67 34 67 45 L67 59 C67 65 61 69 50 69 C39 69 33 65 33 59 Z\" fill=\"#123822\" stroke=\"#3ddc84\" stroke-width=\"2.5\"/>\n            <path d=\"M38 31 C38 23 43 17 50 17 C57 17 62 23 62 31 L62 38 C62 44 56 47 50 47 C44 47 38 44 38 38 Z\" fill=\"#0d2517\" stroke=\"#3ddc84\" stroke-width=\"2.5\"/>\n            <path d=\"M42 31 C42 26 45 23 50 23 C55 23 58 26 58 31 L58 35 C58 39 55 41 50 41 C45 41 42 39 42 35 Z\" fill=\"rgba(61,220,132,0.35)\" stroke=\"#3ddc84\" stroke-width=\"1.5\"/>\n            <path d=\"M45 53 L49 57 L56 48\" fill=\"none\" stroke=\"#3ddc84\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n          </svg>", "<svg class=\"tc-icon\" viewBox=\"0 0 100 100\">\n            <circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"none\" stroke=\"#ff5252\" stroke-width=\"3\" opacity=\"0.5\"/>\n            <path d=\"M50 22 C62 22 69 31 69 43 C69 50 67 54 69 60 C75 65 78 74 76 83 L24 83 C22 74 25 65 31 60 C33 54 31 50 31 43 C31 31 38 22 50 22 Z\" fill=\"#1c1418\" stroke=\"#ff5252\" stroke-width=\"3\"/>\n            <ellipse cx=\"43\" cy=\"44\" rx=\"3.5\" ry=\"4.5\" fill=\"#ff5252\"/>\n            <ellipse cx=\"57\" cy=\"44\" rx=\"3.5\" ry=\"4.5\" fill=\"#ff5252\"/>\n            <path d=\"M31 62 C24 67 18 73 15 80\" stroke=\"#1c1418\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n            <path d=\"M31 62 C24 67 18 73 15 80\" stroke=\"#ff5252\" stroke-width=\"1.5\" stroke-linecap=\"round\" fill=\"none\"/>\n            <ellipse cx=\"13\" cy=\"82\" rx=\"5.5\" ry=\"4.5\" fill=\"#2a1c20\" stroke=\"#ff5252\" stroke-width=\"1.5\"/>\n          </svg>"];
+
 const TUTORIAL_SLIDES = [
   {
-    title: "Join the game",
-    body: `
-      <div class="tutorial-icon-big">📛</div>
-      <p class="hint center">Before the round starts, type your name in at whichever station terminal is nearest — there's no personal phone for this game. You'll be shown a short PIN right after; that's yours for the rest of the night.</p>
-      <div class="tutorial-vertical-note">📱 Terminals stay put all night — set each one up standing on its own, held vertically, like a little sign in the room.</div>
-    `,
+    "title": "Welcome aboard",
+    "icon": "🚀",
+    "lines": [
+      "Your house is a spaceship.",
+      "One player is the Imposter."
+    ],
+    "visual": "welcome"
   },
   {
-    title: "Everyone spreads out",
-    body: `
-      <div class="tutorial-icon-big">🧭</div>
-      <p class="hint center">The house is divided into "sections of the ship" — really just rooms. Every terminal shows its real room in big letters, like <b>Kitchen</b>, and your directions always use the real room too.</p>
-      <p class="hint center">When the round starts, everyone begins in a <b>different</b> room — spread out around the house before the countdown, so you're not all standing in the same spot.</p>
-    `,
+    "title": "Join at any screen",
+    "icon": "📛",
+    "lines": [
+      "Type your name at any screen.",
+      "Remember your 3-digit PIN."
+    ],
+    "visual": "join"
   },
   {
-    title: "Log in with your code",
-    body: `
-      <div class="tutorial-icon-big">🔢</div>
-      <p class="hint center">Once the round is live, every terminal shows a number keypad. Enter your 3-digit PIN at any station. The first time, press and hold to see your secret role, then you'll get your first task.</p>
-      <p class="hint center">From then on, that same PIN is what identifies you everywhere — tasks, sabotage, voting, all of it.</p>
-    `,
+    "title": "Every screen is a room",
+    "icon": "🧭",
+    "lines": [
+      "Screens stay in their rooms.",
+      "Walk to them. Carry no phone."
+    ],
+    "visual": "rooms"
   },
   {
-    title: "Know your role",
-    body: `
-      <div class="tutorial-cards">
-        <div class="tutorial-card crew">
-          <svg class="tc-icon" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="46" fill="none" stroke="#3ddc84" stroke-width="3" opacity="0.5"/>
-            <rect x="40" y="64" width="7" height="15" rx="2.5" fill="#123822" stroke="#3ddc84" stroke-width="2"/>
-            <rect x="53" y="64" width="7" height="15" rx="2.5" fill="#123822" stroke="#3ddc84" stroke-width="2"/>
-            <path d="M33 45 C33 34 41 28 50 28 C59 28 67 34 67 45 L67 59 C67 65 61 69 50 69 C39 69 33 65 33 59 Z" fill="#123822" stroke="#3ddc84" stroke-width="2.5"/>
-            <path d="M38 31 C38 23 43 17 50 17 C57 17 62 23 62 31 L62 38 C62 44 56 47 50 47 C44 47 38 44 38 38 Z" fill="#0d2517" stroke="#3ddc84" stroke-width="2.5"/>
-            <path d="M42 31 C42 26 45 23 50 23 C55 23 58 26 58 31 L58 35 C58 39 55 41 50 41 C45 41 42 39 42 35 Z" fill="rgba(61,220,132,0.35)" stroke="#3ddc84" stroke-width="1.5"/>
-            <path d="M45 53 L49 57 L56 48" fill="none" stroke="#3ddc84" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <div class="tc-label">Crewmate</div>
-          <div class="tc-desc">Finish your tasks and help find the impostor.</div>
-        </div>
-        <div class="tutorial-card impostor">
-          <svg class="tc-icon" viewBox="0 0 100 100">
-            <circle cx="50" cy="50" r="46" fill="none" stroke="#ff5252" stroke-width="3" opacity="0.5"/>
-            <path d="M50 22 C62 22 69 31 69 43 C69 50 67 54 69 60 C75 65 78 74 76 83 L24 83 C22 74 25 65 31 60 C33 54 31 50 31 43 C31 31 38 22 50 22 Z" fill="#1c1418" stroke="#ff5252" stroke-width="3"/>
-            <ellipse cx="43" cy="44" rx="3.5" ry="4.5" fill="#ff5252"/>
-            <ellipse cx="57" cy="44" rx="3.5" ry="4.5" fill="#ff5252"/>
-            <path d="M31 62 C24 67 18 73 15 80" stroke="#1c1418" stroke-width="8" stroke-linecap="round"/>
-            <path d="M31 62 C24 67 18 73 15 80" stroke="#ff5252" stroke-width="1.5" stroke-linecap="round" fill="none"/>
-            <ellipse cx="13" cy="82" rx="5.5" ry="4.5" fill="#2a1c20" stroke="#ff5252" stroke-width="1.5"/>
-          </svg>
-          <div class="tc-label">Impostor</div>
-          <div class="tc-desc">Blend in, sabotage the ship, and don't get caught.</div>
-        </div>
-      </div>
-      <p class="hint center">Everyone gets a secret role when the game starts. Only <b>you</b> can see your screen — keep it a secret!</p>
-    `,
+    "title": "Spread out",
+    "icon": "🏃",
+    "lines": [
+      "Start in different rooms.",
+      "Don’t travel as a group."
+    ],
+    "visual": "spread"
   },
   {
-    title: "Follow your orders",
-    body: `
-      <div class="tutorial-icon-big">🚦</div>
-      <p class="hint center">After you finish a task (or log in somewhere with nothing pending), you'll be told exactly which room to head to next. Your route is yours alone — everyone's order is shuffled differently, so tapping in at the wrong room just points you back to the right one.</p>
-    `,
+    "title": "Log in with your PIN",
+    "icon": "🔢",
+    "lines": [
+      "Use your PIN at any screen.",
+      "Hold to reveal your first role."
+    ],
+    "visual": "login"
   },
   {
-    title: "Always log out",
-    body: `
-      <div class="tutorial-icon-big">🔒</div>
-      <p class="hint center">As soon as you've seen where to go next, tap <b>Log Out</b> — it returns the screen to the keypad for whoever's next, so nobody else can read your screen.</p>
-    `,
+    "title": "Crewmate or Imposter?",
+    "icon": "🎭",
+    "lines": [
+      "Crew: do tasks; find the Imposter.",
+      "Imposter: blend in, sabotage, tag."
+    ],
+    "visual": "roles"
   },
   {
-    title: "Impostor sabotage",
-    body: `
-      <div class="tutorial-sabotage-demo">💥 Sabotage</div>
-      <p class="hint center">Your task screen looks the same as everyone else's. Press and hold <b>Private</b> for a second to see your role — only the impostor gets this button there.</p>
-      <div class="tutorial-options">
-        <div class="tutorial-opt minor"><div class="to-icon">⚡</div><div class="to-name">Lights Out</div></div>
-        <div class="tutorial-opt critical"><div class="to-icon">☢</div><div class="to-name">Meltdown</div></div>
-      </div>
-      <p class="hint center">Crew must fix it quickly or the impostor wins. Watch for the matching icon on the corner of your screen — and during Lights Out, every screen but Electrical's goes dark until it's fixed.</p>
-    `,
+    "title": "Follow your route",
+    "icon": "🚦",
+    "lines": [
+      "Finish a task; follow your route.",
+      "Wrong room? Follow its directions."
+    ],
+    "visual": "route"
   },
+  {
+    "title": "Always log out",
+    "icon": "🔒",
+    "lines": [
+      "Read your next room.",
+      "Log out so nobody can peek."
+    ],
+    "visual": "logout"
+  },
+  {
+    "title": "Tagged? Drop down",
+    "icon": "💀",
+    "lines": [
+      "Gentle tag? Kneel or lie down.",
+      "Stay quiet. Don’t use a screen."
+    ],
+    "visual": "tagged"
+  },
+  {
+    "title": "Found a body? Red Alert!",
+    "icon": "🚨",
+    "lines": [
+      "Go to a screen. Hit Red Alert.",
+      "Gather, declare who died, talk."
+    ],
+    "visual": "alert"
+  },
+  {
+    "title": "Vote",
+    "icon": "🗳️",
+    "lines": [
+      "Choose your name; enter your PIN.",
+      "Vote to eject someone, or Skip."
+    ],
+    "visual": "vote"
+  },
+  {
+    "title": "Sabotage!",
+    "icon": "💥",
+    "lines": [
+      "Lights: hold at Electrical.",
+      "Meltdown: two hold at Reactor."
+    ],
+    "visual": "sabotage"
+  },
+  {
+    "title": "How to win",
+    "icon": "🏆",
+    "lines": [
+      "Crew: tasks done or Imposter out.",
+      "Imposter: equal crew or meltdown."
+    ],
+    "visual": "win"
+  }
 ];
 
+function tutorialVisual(kind) {
+  const tile = (icon, text, color = '') => `<div class="tutorial-mini ${color}"><b>${icon}</b><span>${text}</span></div>`;
+  const row = (...items) => `<div class="tutorial-diagram">${items.join('')}</div>`;
+  const note = text => `<div class="tutorial-demo-note">${text}</div>`;
+  switch (kind) {
+    case 'welcome': return row(tile('🏠 🚀', 'HOUSE = SHIP'), tile('👤 ?', 'ONE IMPOSTER', 'danger'));
+    case 'join': return row(tile('NAME: ALEX', 'JOIN AT ANY SCREEN'), tile('472', 'YOUR PIN ALL NIGHT'));
+    case 'rooms': return row(tile('⚡', 'Electrical', 'amber'), tile('☢', 'Reactor', 'danger'), tile('⚙', 'Engineering', 'green'));
+    case 'spread': return `<svg class="tutorial-map" viewBox="0 0 300 110" aria-label="Players spread into three separate rooms" role="img"><path d="M15 100V40L150 8 285 40V100Z" fill="#182c31" stroke="#6cc7ff" stroke-width="3"/><path d="M105 30V100M195 30V100" stroke="#6cc7ff" stroke-width="2"/><g fill="#3ddc84"><circle cx="60" cy="60" r="9"/><circle cx="150" cy="60" r="9"/><circle cx="240" cy="60" r="9"/></g><path d="M45 88Q60 64 75 88M135 88Q150 64 165 88M225 88Q240 64 255 88" fill="none" stroke="#3ddc84" stroke-width="8"/><text x="150" y="105" text-anchor="middle" fill="#fff" font-size="18">←                    →</text></svg>`;
+    case 'login': return row(tile('4 7 2', 'ENTER PIN'), tile('☝', 'HOLD TO REVEAL'));
+    case 'roles': return row(`<div class="tutorial-mini green">${TUTORIAL_ROLE_ART[0]}<span>CREWMATE</span></div>`, `<div class="tutorial-mini danger">${TUTORIAL_ROLE_ART[1]}<span>IMPOSTER</span></div>`)+note('Imposter gets fake tasks, too.');
+    case 'route': return row(tile('✓', 'TASK COMPLETE'), tile('Kitchen →', 'YOUR NEXT ROOM'))+note('Everyone has a different route.');
+    case 'logout': return row(tile('LOG OUT NOW', 'KEEP YOUR ROLE PRIVATE', 'danger'));
+    case 'tagged': return `<svg class="tutorial-map" viewBox="0 0 300 110" role="img" aria-label="A player kneels quietly"><circle cx="140" cy="22" r="12" fill="#6cc7ff"/><path d="M140 39L135 64 165 76 165 99M135 64L110 91 86 91M139 46L168 53" fill="none" stroke="#6cc7ff" stroke-width="10" stroke-linecap="round"/><text x="186" y="32" fill="#fff" font-size="24">shh…</text></svg>`+note('Wait to be found and declared dead.');
+    case 'alert': return row(tile('RED ALERT', 'NEAREST SCREEN', 'danger'), tile('👥', 'MEET FACE TO FACE'));
+    case 'vote': return row(tile('ALEX  ▏▏▏', 'MOST VOTES: EJECT'), tile('SKIP / TIE', 'NOBODY EJECTED'));
+    case 'sabotage': return row(tile('⚡ 3:00', 'LIGHTS: NO TIMEOUT PENALTY', 'amber'), tile('☢ 1:15', 'MELTDOWN: FIX OR LOSE', 'danger'))+note('Reactor: 4-second hold together.');
+    case 'win': return row(tile('🏆', 'CREW', 'green'), tile('🏆', 'IMPOSTER', 'danger'))+note('Equal numbers = Imposters match remaining crew.');
+    default: return '';
+  }
+}
+
+let tutorialReturnFocus = null;
+let tutorialPreviousOverflow = '';
 function renderTutorialSlide() {
-  const i = state.tutorialIndex;
-  const slide = TUTORIAL_SLIDES[i];
-  $("#tutorialEyebrow").textContent = `Tutorial · ${i + 1} of ${TUTORIAL_SLIDES.length}`;
-  $("#tutorialSlideBody").innerHTML = `<h2 style="text-align:center;">${escapeHtml(slide.title)}</h2>${slide.body}`;
-
-  const dotsWrap = $("#tutorialDots");
-  dotsWrap.innerHTML = "";
-  TUTORIAL_SLIDES.forEach((_, idx) => {
-    const dot = document.createElement("span");
-    if (idx === i) dot.className = "on";
-    dotsWrap.appendChild(dot);
+  const i = state.tutorialIndex, slide = TUTORIAL_SLIDES[i];
+  $('#tutorialEyebrow').textContent = `Tutorial · ${i + 1} of ${TUTORIAL_SLIDES.length}`;
+  $('#tutorialSlideBody').innerHTML = `<div class="tutorial-icon-big" aria-hidden="true">${slide.icon}</div><h2 id="tutorialHeading">${escapeHtml(slide.title)}</h2><div class="tutorial-art">${tutorialVisual(slide.visual)}</div><p class="tutorial-copy">${slide.lines.map(line => `<span>${escapeHtml(line)}</span>`).join('')}</p>`;
+  const dots = $('#tutorialDots');
+  dots.innerHTML = '';
+  TUTORIAL_SLIDES.forEach((slide, idx) => {
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.setAttribute('aria-label', `Slide ${idx + 1}: ${slide.title}`);
+    if (idx === i) { dot.className = 'on'; dot.setAttribute('aria-current', 'step'); }
+    dot.addEventListener('click', () => { state.tutorialIndex = idx; renderTutorialSlide(); $('#tutorialDots').children[idx].focus(); });
+    dots.appendChild(dot);
   });
-
-  const backBtn = $("#tutorialBackBtn");
-  if (i === 0) hide(backBtn); else show(backBtn);
-  const nextBtn = $("#tutorialNextBtn");
-  const isLast = i === TUTORIAL_SLIDES.length - 1;
-  nextBtn.textContent = isLast ? "Got it ✓" : "Next →";
+  const back = $('#tutorialBackBtn');
+  show(back); back.disabled = i === 0;
+  $('#tutorialNextBtn').textContent = i === TUTORIAL_SLIDES.length - 1 ? 'Got it ✓' : 'Next →';
+}
+function moveTutorial(delta) {
+  state.tutorialIndex = Math.max(0, Math.min(TUTORIAL_SLIDES.length - 1, state.tutorialIndex + delta));
+  renderTutorialSlide();
+}
+function closeTutorial() {
+  hide($('#overlay-tutorial'));
+  document.body.style.overflow = tutorialPreviousOverflow;
+  if (tutorialReturnFocus) tutorialReturnFocus.focus();
 }
 function openTutorial() {
+  tutorialReturnFocus = document.activeElement;
+  tutorialPreviousOverflow = document.body.style.overflow;
   state.tutorialIndex = 0;
   renderTutorialSlide();
-  show($("#overlay-tutorial"));
+  show($('#overlay-tutorial'));
+  document.body.style.overflow = 'hidden';
+  $('#tutorialCloseBtn').focus();
 }
-$("#viewTutorialBtn").addEventListener("click", openTutorial);
-const standaloneTutorialBtn = document.getElementById("standaloneTutorialBtn");
-if (standaloneTutorialBtn) standaloneTutorialBtn.addEventListener("click", openTutorial);
-$("#tutorialBackBtn").addEventListener("click", () => {
-  if (state.tutorialIndex > 0) { state.tutorialIndex--; renderTutorialSlide(); }
+$('#viewTutorialBtn').addEventListener('click', openTutorial);
+const standaloneTutorialBtn = document.getElementById('standaloneTutorialBtn');
+if (standaloneTutorialBtn) standaloneTutorialBtn.addEventListener('click', openTutorial);
+$('#tutorialBackBtn').addEventListener('click', () => moveTutorial(-1));
+$('#tutorialNextBtn').addEventListener('click', () => {
+  if (state.tutorialIndex === TUTORIAL_SLIDES.length - 1) closeTutorial();
+  else moveTutorial(1);
 });
-$("#tutorialNextBtn").addEventListener("click", () => {
-  if (state.tutorialIndex < TUTORIAL_SLIDES.length - 1) {
-    state.tutorialIndex++;
-    renderTutorialSlide();
-  } else {
-    hide($("#overlay-tutorial"));
+$('#tutorialCloseBtn').addEventListener('click', closeTutorial);
+// Keep native touch scrolling/zoom gestures distinct from horizontal slides.
+let tutorialSwipe = null;
+const tutorialBody = $('#tutorialSlideBody');
+tutorialBody.addEventListener('pointerdown', e => {
+  if (e.pointerType !== 'touch' && e.pointerType !== 'pen') return;
+  if (!e.isPrimary) { tutorialSwipe = null; return; }
+  tutorialSwipe = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  tutorialBody.setPointerCapture(e.pointerId);
+});
+tutorialBody.addEventListener('pointerup', e => {
+  if (!tutorialSwipe || tutorialSwipe.id !== e.pointerId) return;
+  const dx = e.clientX - tutorialSwipe.x, dy = e.clientY - tutorialSwipe.y;
+  tutorialSwipe = null;
+  if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.4) moveTutorial(dx < 0 ? 1 : -1);
+});
+tutorialBody.addEventListener('pointercancel', () => { tutorialSwipe = null; });
+tutorialBody.addEventListener('lostpointercapture', () => { tutorialSwipe = null; });
+$('#overlay-tutorial').addEventListener('keydown', e => {
+  if (e.key === 'Escape') { e.preventDefault(); closeTutorial(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); moveTutorial(e.key === 'ArrowLeft' ? -1 : 1); }
+  else if (e.key === 'Tab') {
+    const items = [...$('#overlay-tutorial').querySelectorAll('button:not(:disabled)')];
+    const first = items[0], last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
   }
 });
-// Closeable from any slide, not just after clicking through to the end —
-// James's item 3 ("Tutorial has no back button") covered both: stepping
-// back a slide (above) and backing out of the tutorial entirely (here).
-$("#tutorialCloseBtn").addEventListener("click", () => hide($("#overlay-tutorial")));
 
 // ---------------------------------------------------------------------------
 // Practice Games — free play for all 5 task mini-games, reachable only from
@@ -1001,7 +1089,7 @@ const PRACTICE_GAMES = [
   { file: "conduit-patch.html", name: "Conduit Patch", icon: "🔌", color: "amber" },
   { file: "power-cycle.html", name: "Power Cycle", icon: "🔋", color: "cyan" },
   { file: "sequence-lock.html", name: "Sequence Lock", icon: "🎯", color: "purple" },
-  { file: "steady-hand.html", name: "Steady Hand", icon: "🎚️", color: "green" },
+  { file: "steady-hand.html", name: "Valve Dial", icon: "🛞", color: "green" },
   { file: "access-code.html", name: "Access Code", icon: "🔢", color: "pink", wide: true },
 ];
 function renderPracticeGrid() {
@@ -1559,7 +1647,7 @@ function castVote(target) {
 // ---------------------------------------------------------------------------
 function renderGameOver() {
   if (!state.gameOver) return;
-  $("#gameOverTitle").textContent = state.gameOver.winner === "crew" ? "Crew Wins" : "Impostor Wins";
+  $("#gameOverTitle").textContent = state.gameOver.winner === "crew" ? "Crew Wins" : "Imposter Wins";
   $("#gameOverReason").textContent = state.gameOver.reason || "";
   const list = $("#gameOverReveal");
   list.innerHTML = "";

@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" class="task-page retro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Valve Dial</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../retro.css">
+<style>
+  body{ touch-action: none; }
+  .gauge-box{ display: flex; align-items: center; justify-content: center; }
+  .gauge{
+    --size: min(270px, calc(100vh - 290px), 100%);
+    position: relative; width: var(--size); height: var(--size);
+    touch-action: none; cursor: grab;
+  }
+  .gauge > svg{ position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .gauge > svg.wheel{ position: absolute; inset: 29%; width: 42%; height: 42%; filter: drop-shadow(0 6px 4px rgba(0,0,0,0.45)); }
+  .needle{ transition: transform 0.08s linear; }
+  @media (max-height: 470px){ .gauge{ --size: min(230px, calc(100vh - 170px), 100%); } }
+</style>
+</head>
+<body>
+<div class="wrap rig">
+  <div class="rig-top">
+    <div class="room-tag" data-room="Reactor" data-icon="reactor"></div>
+    <div class="vents"></div><div class="spacer"></div><div class="status-lamp"></div>
+  </div>
+  <h1 class="rig-title">Valve Dial</h1>
+  <div class="rig-sub"><span>Turn the wheel into the green zone</span></div>
+  <div class="panel screws">
+    <div class="gauge-box grow">
+      <div class="gauge" id="gauge">
+        <svg viewBox="0 0 200 200" id="scale" aria-hidden="true"></svg>
+        <svg class="wheel" id="wheel" viewBox="0 0 100 100" aria-hidden="true">
+          <defs>
+            <linearGradient id="wy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd364"/><stop offset="1" stop-color="#e09a1c"/></linearGradient>
+          </defs>
+          <g stroke="#8a5d0b" stroke-width="2" fill="url(#wy)">
+            <rect x="45" y="12" width="10" height="38" rx="5"/>
+            <rect x="45" y="12" width="10" height="38" rx="5" transform="rotate(120 50 50)"/>
+            <rect x="45" y="12" width="10" height="38" rx="5" transform="rotate(240 50 50)"/>
+          </g>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="#8a5d0b" stroke-width="15"/>
+          <circle cx="50" cy="50" r="40" fill="none" stroke="url(#wy)" stroke-width="11"/>
+          <circle cx="50" cy="50" r="13" fill="#9a958a" stroke="#5c574c" stroke-width="2.5"/>
+          <g fill="#5c574c"><circle cx="50" cy="44" r="2"/><circle cx="55.5" cy="53" r="2"/><circle cx="44.5" cy="53" r="2"/></g>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <div class="readout">
+    <div><small>Pressure</small><b id="psi" class="warn">0 PSI</b></div>
+    <div><small>Target</small><b id="target">— PSI</b></div>
+  </div>
+  <div class="meter"><span>Hold steady</span><div class="segs" id="lock" data-segs="12"></div></div>
+  <div class="hazard"></div>
+  <div class="stamp"><div></div></div>
+</div>
+<script src="../retro.js"></script>
+<script>
+  // Wheel angle 0..360 maps to 0..120 PSI, shown on a 270° scale. Staying
+  // within 5 PSI of the target for 1.5s finishes the task; the valve slowly
+  // closes on its own, so a hand has to stay on it.
+  var MAX = 120, ARC = 270, START = -135;
+  var target = 30 + Math.round(Math.random() * 60);
+  document.getElementById("target").textContent = target + " PSI";
+
+  var NS = "http://www.w3.org/2000/svg", scale = document.getElementById("scale");
+  function el(tag, attrs){ var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); scale.appendChild(e); return e; }
+  function pt(deg, r){ var a = (deg - 90) * Math.PI / 180; return [100 + r * Math.cos(a), 100 + r * Math.sin(a)]; }
+  function arc(d0, d1, r){ var a = pt(d0, r), b = pt(d1, r); return "M" + a + "A" + r + "," + r + " 0 " + (d1 - d0 > 180 ? 1 : 0) + " 1 " + b; }
+  function degOf(psi){ return START + psi / MAX * ARC; }
+
+  el("circle", { cx: 100, cy: 100, r: 98, fill: "#0f2324", stroke: "#0a1818", "stroke-width": 3 });
+  el("circle", { cx: 100, cy: 100, r: 90, fill: "#173233" });
+  el("path", { d: arc(START, START + ARC, 78), fill: "none", stroke: "#0b1a1a", "stroke-width": 12, "stroke-linecap": "round" });
+  el("path", { d: arc(degOf(target - 5), degOf(target + 5), 78), fill: "none", stroke: "#63f29a", "stroke-width": 12, style: "filter: drop-shadow(0 0 4px #63f29a)" });
+  for (var v = 0; v <= MAX; v += 5){
+    var d = degOf(v), major = v % 20 === 0, a = pt(d, major ? 66 : 69), b = pt(d, 72);
+    el("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#eadcbd", "stroke-width": major ? 2.5 : 1.2, "stroke-linecap": "round", opacity: major ? 1 : 0.6 });
+    if (major){
+      var t = pt(d, 55), txt = el("text", { x: t[0], y: t[1] + 4, "text-anchor": "middle", "font-size": 12, fill: "#eadcbd", "font-family": "Lilita One, Trebuchet MS, sans-serif" });
+      txt.textContent = v;
+    }
+  }
+  var needle = el("g", { class: "needle" });
+  needle.innerHTML = '<path d="M100,10 l-7,14 h14z" fill="#ea6a2a" stroke="#7a2d0b" stroke-width="1.5"/>';
+  [[18, 18], [182, 18], [18, 182], [182, 182]].forEach(function(s){
+    el("circle", { cx: s[0], cy: s[1], r: 5, fill: "#5b7d7b", stroke: "#0f2223", "stroke-width": 2 });
+  });
+
+  var gauge = document.getElementById("gauge"), wheel = document.getElementById("wheel");
+  var psiEl = document.getElementById("psi"), lock = document.getElementById("lock");
+  var angle = 0, dragging = false, lastA = 0, held = 0, done = false, last = null;
+
+  function pointerAngle(e){
+    var r = gauge.getBoundingClientRect();
+    return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI;
+  }
+  gauge.addEventListener("pointerdown", function(e){ dragging = true; lastA = pointerAngle(e); gauge.setPointerCapture(e.pointerId); });
+  gauge.addEventListener("pointermove", function(e){
+    if (!dragging) return;
+    var a = pointerAngle(e), dd = a - lastA;
+    if (dd > 180) dd -= 360; if (dd < -180) dd += 360;
+    angle = Math.max(0, Math.min(360, angle + dd)); lastA = a;
+  });
+  gauge.addEventListener("pointerup", function(){ dragging = false; });
+
+  function frame(ts){
+    if (done) return;
+    var dt = last === null ? 0 : (ts - last) / 1000; last = ts;
+    angle = Math.max(0, angle - dt * 14);
+    var psi = Math.round(angle / 3);
+    wheel.style.transform = "rotate(" + angle + "deg)";
+    needle.setAttribute("transform", "rotate(" + degOf(psi) + " 100 100)");
+    psiEl.textContent = psi + " PSI";
+    var inBand = Math.abs(psi - target) <= 5;
+    psiEl.classList.toggle("warn", !inBand);
+    held = inBand ? held + dt : Math.max(0, held - dt * 2);
+    Retro.meter(lock, held / 1.5);
+    if (held >= 1.5){ done = true; Retro.finish("valve-dial", "Pressure stable"); return; }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>

@@ -97,7 +97,7 @@ run(async () => {
   for (const k of imp.pin) await pg.click(`#loginKeypad .key:text-is("${k}")`);
   await pg.waitForSelector("#loggedInPanel:not([hidden]), #roleRevealPanel:not([hidden])", { timeout: 8000 });
   const text = (await pg.evaluate(() => document.body.innerText)).toLowerCase();
-  check("Keypad login works online, with the role still hidden", !text.includes("impostor"));
+  check("Keypad login works online, with the role still hidden", !text.includes("impostor") && !text.includes("imposter"));
   if (shots) await pg.screenshot({ path: path.join(shots, "online-login.png") });
   if (await pg.isVisible("#roleRevealPanel")) {
     const rb = await pg.locator("#roleHoldBtn").boundingBox();

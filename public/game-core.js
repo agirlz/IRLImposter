@@ -63,7 +63,7 @@ function attach(io, options) {
     { id: "conduit-patch", name: "Conduit Patch", hint: "Reconnect the cut wires", file: "conduit-patch.html" },
     { id: "power-cycle", name: "Power Cycle", hint: "Hold the charge steady", file: "power-cycle.html" },
     { id: "sequence-lock", name: "Sequence Lock", hint: "Repeat the light pattern", file: "sequence-lock.html" },
-    { id: "steady-hand", name: "Steady Hand", hint: "Keep the needle in the green", file: "steady-hand.html" },
+    { id: "steady-hand", name: "Valve Dial", hint: "Turn the wheel into the green zone", file: "steady-hand.html" },
     { id: "access-code", name: "Access Code", hint: "Memorize and enter the code", file: "access-code.html" },
   ];
 
@@ -176,7 +176,7 @@ function attach(io, options) {
     return livingPlayers().filter((p) => p.role !== "impostor");
   }
 
-  function livingImpostors() {
+  function livingImposters() {
     return livingPlayers().filter((p) => p.role === "impostor");
   }
 
@@ -371,13 +371,13 @@ function attach(io, options) {
   function checkWinConditions() {
     if (game.phase === "ended") return;
     const crew = livingCrew();
-    const imp = livingImpostors();
+    const imp = livingImposters();
 
     if (imp.length === 0) {
-      return endGame("crew", "The Impostor was voted out.");
+      return endGame("crew", "The Imposter was voted out.");
     }
     if (imp.length >= crew.length) {
-      return endGame("impostor", "The Impostor equaled the crew.");
+      return endGame("impostor", "The Imposter equaled the crew.");
     }
     const totalCrewTasks = [...game.players.values()]
       .filter((p) => p.role !== "impostor")

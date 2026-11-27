@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en" class="task-page retro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample Sort</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../retro.css">
+<style>
+  .shelf{ display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: 1fr 1fr; gap: 8px; }
+  .jar, .jar:hover, .jar:active{
+    position: relative; padding: 0; border: 0; background: none; box-shadow: none;
+    display: flex; flex-direction: column; align-items: center; min-height: 0;
+    transition: transform 0.12s;
+  }
+  .jar .lid{
+    width: 78%; height: 14%; min-height: 9px; flex: none; border-radius: 6px 6px 3px 3px; position: relative;
+    background: linear-gradient(180deg, var(--cream-hi), var(--cream-lo)); border: 2px solid var(--cream-edge);
+  }
+  .jar .lid::before{ content: ""; position: absolute; left: 36%; right: 36%; top: -7px; height: 7px; border-radius: 3px 3px 0 0; background: var(--orange); border: 2px solid #7a2d0b; border-bottom: 0; }
+  .jar .glass{
+    position: relative; flex: 1; width: 92%; border-radius: 10px 10px 16px 16px; overflow: hidden;
+    background: linear-gradient(90deg, rgba(255,255,255,0.25), rgba(255,255,255,0.05) 40%, rgba(0,0,0,0.15)), rgba(255,255,255,0.12);
+    border: 2px solid rgba(255,255,255,0.35);
+  }
+  .jar .liquid{
+    position: absolute; left: 0; right: 0; bottom: 0; height: 78%;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 75%, white), var(--c));
+  }
+  .jar .liquid::before{ content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 25% 70%, rgba(255,255,255,0.35) 0 2px, transparent 3px), radial-gradient(circle at 70% 40%, rgba(255,255,255,0.3) 0 2px, transparent 3px); }
+  .label{
+    position: absolute; left: 12%; right: 12%; top: 38%; padding: 2px 0 3px; border-radius: 7px; text-align: center;
+    background: var(--cream-hi); border: 2px solid var(--cream-edge); color: var(--ink);
+    font-family: var(--display); font-size: 11px; letter-spacing: 0.02em; line-height: 1.1;
+  }
+  .label svg{ display: block; width: 15px; height: 15px; margin: 0 auto; }
+  .jar.picked{ transform: translateY(-5px) scale(1.04); }
+  .jar.picked .glass{ box-shadow: 0 0 0 3px var(--glow), 0 0 16px rgba(99,242,154,0.6); }
+  .jar.gone{ visibility: hidden; }
+
+  .bins{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; height: 31%; min-height: 84px; flex: none; }
+  .bin, .bin:hover, .bin:active{
+    position: relative; padding: 0 0 6px; border-radius: 10px 10px 16px 16px;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c) 80%, white), var(--c) 60%, color-mix(in srgb, var(--c) 70%, black));
+    border: 3px solid color-mix(in srgb, var(--c) 50%, black);
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), 0 4px 0 rgba(0,0,0,0.3);
+    display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  }
+  .bin::before{ content: ""; position: absolute; left: 10%; right: 10%; top: 6px; height: 34%; border-radius: 6px; background: rgba(0,0,0,0.35); box-shadow: inset 0 3px 6px rgba(0,0,0,0.5); }
+  .bin .count{ position: absolute; top: 8px; left: 0; right: 0; text-align: center; font-family: var(--display); font-size: 14px; color: var(--glow); text-shadow: 0 0 6px rgba(99,242,154,0.7); }
+  .bin .label{ position: static; width: 76%; }
+  .bin.wrong{ animation: shake 0.35s; }
+  @keyframes shake{ 20%{ translate: -5px 0; } 60%{ translate: 5px 0; } }
+  @media (max-height: 470px){ .bins{ min-height: 64px; } }
+</style>
+</head>
+<body>
+<div class="wrap rig">
+  <div class="rig-top">
+    <div class="room-tag" data-room="Lab" data-icon="lab"></div>
+    <div class="vents"></div><div class="spacer"></div><div class="status-lamp"></div>
+  </div>
+  <h1 class="rig-title">Sample Sort</h1>
+  <div class="rig-sub"><span>Read the label, not the colour</span></div>
+  <div class="panel screws">
+    <div class="shelf grow" id="shelf"></div>
+    <div class="bins" id="bins"></div>
+  </div>
+  <div class="meter"><span id="status">Tap a sample</span><div class="segs" id="stored" data-segs="6"></div></div>
+  <div class="hazard"></div>
+  <div class="stamp"><div></div></div>
+</div>
+<script src="../retro.js"></script>
+<script>
+  // Each jar's liquid colour is random and each bin's colour belongs to a
+  // different substance, so the only reliable match is the printed label.
+  var KINDS = [
+    { name: "FUEL", c: "#3c8cf0", icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/></svg>' },
+    { name: "PLASMA", c: "#f0559a", icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>' },
+    { name: "COOLANT", c: "#f3c232", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>' },
+  ];
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function label(k){ return '<div class="label">' + KINDS[k].icon + KINDS[k].name + '</div>'; }
+
+  var shelf = document.getElementById("shelf"), bins = document.getElementById("bins"), statusEl = document.getElementById("status");
+  var picked = null, stored = 0, done = false, counts = [0, 0, 0];
+
+  shuffle([0, 0, 1, 1, 2, 2]).forEach(function(k){
+    var colour = KINDS[(k + 1 + Math.floor(Math.random() * 2)) % 3].c; // never its own colour
+    var j = document.createElement("button");
+    j.className = "jar"; j.dataset.k = k; j.style.setProperty("--c", colour); j.setAttribute("aria-label", KINDS[k].name + " sample");
+    j.innerHTML = '<div class="lid"></div><div class="glass"><div class="liquid"></div>' + label(k) + '</div>';
+    j.addEventListener("click", function(){
+      if (done) return;
+      if (picked) picked.classList.remove("picked");
+      picked = j; j.classList.add("picked");
+      statusEl.textContent = "Holding " + KINDS[k].name.toLowerCase();
+    });
+    shelf.appendChild(j);
+  });
+
+  var order = shuffle([0, 1, 2]);
+  order.forEach(function(k, i){
+    var b = document.createElement("button");
+    b.className = "bin"; b.style.setProperty("--c", KINDS[order[(i + 1) % 3]].c); b.setAttribute("aria-label", KINDS[k].name + " rack");
+    b.innerHTML = '<div class="count"></div>' + label(k);
+    b.addEventListener("click", function(){
+      if (done || !picked) return;
+      if (+picked.dataset.k !== k){
+        b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
+        statusEl.textContent = "Wrong rack - read the label";
+        return;
+      }
+      counts[k]++; b.querySelector(".count").textContent = counts[k] + "/2";
+      picked.classList.remove("picked"); picked.classList.add("gone"); picked = null;
+      stored++; Retro.meter(document.getElementById("stored"), stored / 6);
+      statusEl.textContent = stored < 6 ? "Stored " + stored + "/6" : "All stored";
+      if (stored === 6){ done = true; Retro.finish("sample-sort", "Samples stored"); }
+    });
+    bins.appendChild(b);
+  });
+</script>
+</body>
+</html>

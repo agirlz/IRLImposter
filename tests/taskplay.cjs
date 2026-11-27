@@ -90,21 +90,28 @@ run(async () => {
     for (const dg of code) { const k = pos.find((p) => p.t === dg); await tap(k.x, k.y); }
     check(`${label} Access Code completes by touch`, await doneAfter(before, 2500));
 
-    // ---- Steady Hand
+    // ---- Valve Dial (file steady-hand.html): turn the wheel by dragging a
+    // finger around it until the pressure sits on the target, then keep
+    // nudging it there against the slow leak.
     f = await load("steady-hand"); before = await page.evaluate(() => window.done);
-    m = await fits(f); check(`${label} Steady Hand fits`, !m.bad.length, m.bad.join());
-    const tr = await center(f, "#track");
-    await touch("touchStart", tr.x, tr.y);
-    const end = Date.now() + 9000;
+    m = await fits(f); check(`${label} Valve Dial fits`, !m.bad.length, m.bad.join());
+    await shot("valve-dial");
+    const wh = await center(f, "#wheel-hit");
+    check(`${label} Valve Dial wheel is big enough to turn`, wh.w >= 110, `${Math.round(wh.w)}px wide`);
+    const rad = wh.w * 0.35, at = (deg) => [wh.x + Math.sin(deg * Math.PI / 180) * rad, wh.y - Math.cos(deg * Math.PI / 180) * rad];
+    let phi = 0;
+    await touch("touchStart", ...at(phi));
+    const end = Date.now() + 12000;
     let steady = false;
     while (Date.now() < end) {
-      const c = await f.evaluate(() => zoneCenter((performance.now() - t0) / 1000));
-      await touch("touchMove", tr.x - tr.w / 2 + (tr.w * c) / 100, tr.y);
+      const s = await f.evaluate(() => ({ psi: Math.round(angle / 3), target, done }));
+      if (s.done) { steady = true; break; }
+      phi += s.psi < s.target - 1 ? 9 : s.psi > s.target + 1 ? -6 : 1;
+      await touch("touchMove", ...at(phi));
       await sleep(30);
-      if (await f.evaluate(() => done)) { steady = true; break; }
     }
     await touch("touchEnd");
-    check(`${label} Steady Hand completes by touch`, steady && (await doneAfter(before, 2500)));
+    check(`${label} Valve Dial completes by touch`, steady && (await doneAfter(before, 2500)));
 
     // ---- Conduit Patch
     f = await load("conduit-patch"); before = await page.evaluate(() => window.done);

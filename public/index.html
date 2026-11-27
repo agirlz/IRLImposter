@@ -1,33 +1,41 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" class="retro painted">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>IRL Imposter</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="retro.css">
+<link rel="stylesheet" href="painted.css">
 <style>
   .block-link{ display: block; text-decoration: none; }
 </style>
 </head>
 <body>
+<div class="hull">
 <div class="wrap">
   <div class="eyebrow">Real-life party game</div>
+  <img class="porthole" src="art/home/home-ship-porthole.webp" alt="">
   <h1 class="title">IRL Imposter</h1>
-  <section class="panel">
+  <section class="panel home-card">
+    <img src="art/home/home-station-terminal.webp" alt="">
     <h2>Set up a station</h2>
     <p class="hint">Put a phone or tablet in each room of the house. Every device is a stationary terminal: that's where players join, see their role, do tasks and vote.</p>
     <a class="block-link" href="station.html"><button class="primary block mt">Join a game</button></a>
   </section>
-  <section class="panel">
+  <section class="panel home-card">
+    <img src="art/home/home-host-console.webp" alt="">
     <h2>Run the game</h2>
     <p class="hint">One device runs the control screen. Keep it open and awake for the whole game.</p>
     <a class="block-link" href="host.html"><button class="block mt">Host a game</button></a>
   </section>
-  <section class="panel">
+  <section class="panel home-card">
+    <img src="art/home/home-training-manual.webp" alt="">
     <h2>New here?</h2>
     <p class="hint">The tutorial and practice games work without joining anything.</p>
     <a class="block-link" href="station.html?standalone=1"><button class="block mt">Learn to play</button></a>
   </section>
+</div>
 </div>
 </body>
 </html>

@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en" class="task-page retro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vent Pressure</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../retro.css">
+<style>
+  .pipes{ display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .pipe, .pipe:hover, .pipe:active{
+    position: relative; padding: 0; border: 0; background: none; box-shadow: none;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .cap{
+    width: 100%; height: 30px; flex: none; border-radius: 10px; display: grid; place-items: center;
+    background: linear-gradient(180deg, var(--orange-hi), var(--orange)); border: 3px solid #7a2d0b;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,0.35), 0 3px 0 #6a260a;
+    font-family: var(--display); font-size: 13px; letter-spacing: 0.06em; color: #3a1203;
+  }
+  .pipe:active .cap{ transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,255,255,0.35); }
+  .tube{
+    position: relative; flex: 1; width: 70%; margin: -2px 0; border-radius: 0 0 14px 14px; overflow: hidden;
+    background: linear-gradient(90deg, rgba(255,255,255,0.08), rgba(255,255,255,0.02) 40%, rgba(0,0,0,0.25)), #0b1a1a;
+    border: 3px solid #0f2223; border-top: 0;
+  }
+  .tube::after{ content: ""; position: absolute; top: 6px; bottom: 6px; left: 14%; width: 12%; border-radius: 9px; background: rgba(255,255,255,0.12); }
+  .tube i{
+    position: absolute; left: 0; right: 0; bottom: 0; height: 0;
+    background: linear-gradient(0deg, #34d877, #f3b632 72%, #ff5a3c);
+    background-size: 100% var(--full, 300px); background-position: bottom;
+    box-shadow: 0 0 12px rgba(99,242,154,0.35);
+  }
+  .redline{ position: absolute; left: -2px; right: -2px; top: 12%; height: 3px; background: repeating-linear-gradient(90deg, #ff5a3c 0 5px, transparent 5px 8px); z-index: 1; }
+  .base{
+    width: 100%; height: 22px; flex: none; border-radius: 8px; display: grid; place-items: center;
+    background: linear-gradient(180deg, var(--cream-hi), var(--cream-lo)); border: 3px solid var(--cream-edge);
+    font-family: var(--display); font-size: 12px; color: var(--teal-deep);
+  }
+  .pipe.burst .tube{ animation: shake 0.35s; background-color: #4a1510; }
+  @keyframes shake{ 20%{ translate: -4px 0; } 60%{ translate: 4px 0; } }
+  .readout b.bad{ color: var(--red-glow); text-shadow: 0 0 10px rgba(255,106,90,0.45); }
+</style>
+</head>
+<body>
+<div class="wrap rig">
+  <div class="rig-top">
+    <div class="room-tag" data-room="Engineering" data-icon="pipes"></div>
+    <div class="vents"></div><div class="spacer"></div><div class="status-lamp"></div>
+  </div>
+  <h1 class="rig-title">Vent Pressure</h1>
+  <div class="rig-sub"><span>Vent each pipe before it hits the red line</span></div>
+  <div class="panel screws">
+    <div class="pipes grow" id="pipes"></div>
+  </div>
+  <div class="meter"><span>Vented <b id="vented">0/12</b></span><div class="segs" id="ventMeter" data-segs="12"></div></div>
+  <div class="hazard"></div>
+  <div class="stamp"><div></div></div>
+</div>
+<script src="../retro.js"></script>
+<script>
+  // Four pipes fill at different speeds. Venting one above half full counts;
+  // letting one pass the red line bursts it (it resets and you lose one).
+  var GOAL = 12, vented = 0, done = false, last = null;
+  var box = document.getElementById("pipes"), pipes = [];
+  for (var i = 0; i < 4; i++){
+    var b = document.createElement("button");
+    b.className = "pipe"; b.setAttribute("aria-label", "Vent pipe " + (i + 1));
+    b.innerHTML = '<div class="cap">VENT</div><div class="tube"><div class="redline"></div><i></i></div><div class="base">P' + (i + 1) + '</div>';
+    var p = { el: b, tube: b.querySelector(".tube"), fill: b.querySelector("i"), level: Math.random() * 0.3, rate: 0 };
+    newRate(p);
+    b.addEventListener("pointerdown", vent.bind(null, p));
+    b.addEventListener("animationend", function(){ this.classList.remove("burst"); });
+    box.appendChild(b); pipes.push(p);
+  }
+  function newRate(p){ p.rate = 0.07 + Math.random() * 0.13; }
+  function vent(p){
+    if (done) return;
+    if (p.level >= 0.5) vented++;
+    p.level = 0; newRate(p); update();
+  }
+  function update(){
+    document.getElementById("vented").textContent = vented + "/" + GOAL;
+    Retro.meter(document.getElementById("ventMeter"), vented / GOAL);
+    if (vented >= GOAL && !done){ done = true; Retro.finish("vent-pressure", "Pressure relieved"); }
+  }
+  function frame(ts){
+    if (done) return;
+    var dt = last === null ? 0 : (ts - last) / 1000; last = ts;
+    pipes.forEach(function(p){
+      p.level += p.rate * dt;
+      if (p.level >= 0.88){
+        vented = Math.max(0, vented - 1); p.level = 0; newRate(p);
+        p.el.classList.remove("burst"); void p.el.offsetWidth; p.el.classList.add("burst");
+        update();
+      }
+      p.tube.style.setProperty("--full", p.tube.clientHeight + "px");
+      p.fill.style.height = (p.level * 100) + "%";
+    });
+    requestAnimationFrame(frame);
+  }
+  update();
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>

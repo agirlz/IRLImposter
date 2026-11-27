@@ -1,53 +1,51 @@
 <!doctype html>
-<html lang="en" class="task-page">
+<html lang="en" class="task-page retro">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sequence Lock</title>
 <link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../retro.css">
 <style>
-  .pad-grid{
-    display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 10px;
-    margin: 8px 0;
-  }
-  .pad{
-    min-height: 0; padding: 0; border-radius: 16px; border: 2px solid rgba(255,255,255,0.08);
-    cursor: pointer; transition: filter 0.1s, transform 0.1s;
-    filter: brightness(0.55) saturate(0.7);
-  }
-  .pad.lit{ filter: brightness(1.25) saturate(1.1); transform: scale(0.97); }
+  .pad{ transition: filter 0.12s; }
+  .pad .lbl svg{ width: 96px; height: 96px; }
+  .watching .pad{ filter: brightness(0.72) saturate(0.8); }
+  .pad.lit, .watching .pad.lit{ filter: brightness(1.3) saturate(1.15) drop-shadow(0 0 26px var(--glow-c)) drop-shadow(0 0 8px #fff8); }
   .pad:disabled{ cursor: default; }
-  .pad-red{ background: #ff4d4f; }
-  .pad-amber{ background: #ffcf3f; }
-  .pad-sky{ background: #3fa9ff; }
-  .pad-mint{ background: #3ddc84; }
-  .lock-status{ text-align: center; font-size: 12px; color: var(--text-dim); letter-spacing: 0.1em; text-transform: uppercase; }
-  .done-banner{
-    text-align: center; font-family: 'Rajdhani', sans-serif; font-weight: 700;
-    font-size: 22px; color: var(--good); margin-top: 10px; display: none;
-  }
+  .lamps{ position: absolute; left: 300px; top: 610px; width: 300px; display: flex; justify-content: space-between; }
+  .lamps i{ width: 48px; height: 22px; border-radius: 11px; background: #1d4535; box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }
+  .lamps i.on{ background: #a5ffc2; box-shadow: 0 0 14px #66ed9c; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="eyebrow">Maintenance Task</div>
-  <h1 class="title">Sequence Lock</h1>
-  <div class="panel">
-    <p class="hint center">Watch the pattern, then repeat it in order.</p>
-    <div class="pad-grid grow">
-      <button class="pad pad-red" data-i="0"></button>
-      <button class="pad pad-amber" data-i="1"></button>
-      <button class="pad pad-sky" data-i="2"></button>
-      <button class="pad pad-mint" data-i="3"></button>
-    </div>
-    <div class="lock-status" id="statusText">Watch closely…</div>
-    <div class="done-banner" id="doneBanner">LOCK RELEASED</div>
-  </div>
-</div>
+<script src="../retro.js"></script>
+<script src="../retro-board.js"></script>
 <script>
-  var pads = Array.prototype.slice.call(document.querySelectorAll(".pad"));
-  var statusText = document.getElementById("statusText");
-  var doneBanner = document.getElementById("doneBanner");
+  // Painted skin over the same rules: 4-step pattern on 4 pads, played at
+  // 480ms a step; one wrong press replays it.
+  var B = RetroBoard({ height: 1320, title: "Sequence Lock", prompt: "Watch the pattern, then repeat it",
+    room: "Security", icon: Retro.icons.shield, minScale: 0.3, views: [[410, 1250]] });
+
+  B.img("valve/12-crt-display.webp", 60, 420, 780, 270);
+  var statusBig = B.text("Watch", 110, 470, 680, 110, "crt", "font-size:88px", "statusText");
+  var lamps = document.createElement("div"); lamps.className = "lamps"; lamps.innerHTML = "<i></i><i></i><i></i><i></i>";
+  B.stage.appendChild(lamps);
+  B.nine("valve/01-teal-chassis.webp", 90, 44, 62, 722, 776, 520);
+
+  var PADS = [
+    { color: "coral", glow: "#ff7a5c", aria: "Coral circle", sym: '<circle cx="12" cy="12" r="8"/>' },
+    { color: "yellow", glow: "#ffd14a", aria: "Yellow triangle", sym: '<path d="M12 3l9.5 17h-19z"/>' },
+    { color: "blue", glow: "#5ab8ff", aria: "Blue square", sym: '<rect x="4" y="4" width="16" height="16" rx="1.5"/>' },
+    { color: "green", glow: "#7dffb0", aria: "Green diamond", sym: '<path d="M12 2l10 10-10 10L2 12z"/>' },
+  ];
+  var pads = PADS.map(function(p, i){
+    var x = 104 + (i % 2) * 352, y = 762 + Math.floor(i / 2) * 230;
+    var b = B.key(p.color, x, y, 340, 211, '<svg viewBox="0 0 24 24" fill="#183634">' + p.sym + "</svg>", { cls: "pad", aria: p.aria });
+    b.dataset.i = i; b.style.setProperty("--glow-c", p.glow);
+    return b;
+  });
+  B.fit();
+
   var SEQ_LEN = 4;
   var FREQS = [220, 277, 330, 415];
   var sequence = [];
@@ -60,19 +58,17 @@
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!audioCtx) audioCtx = new AC();
       if (audioCtx.state === "suspended") audioCtx.resume();
-      var osc = audioCtx.createOscillator();
-      var gain = audioCtx.createGain();
-      osc.type = "sine";
-      osc.frequency.value = freq;
-      var now = audioCtx.currentTime;
+      var osc = audioCtx.createOscillator(), gain = audioCtx.createGain(), now = audioCtx.currentTime;
+      osc.type = "sine"; osc.frequency.value = freq;
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.linearRampToValueAtTime(0.15, now + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
       osc.connect(gain).connect(audioCtx.destination);
-      osc.start(now);
-      osc.stop(now + 0.3);
+      osc.start(now); osc.stop(now + 0.3);
     }catch(e){}
   }
+  function setLamps(n){ Array.prototype.forEach.call(lamps.children, function(l, i){ l.classList.toggle("on", i < n); }); }
+  function setStatus(big, cls){ statusBig.textContent = big; statusBig.className = "t crt " + (cls || ""); }
 
   function lightPad(i, ms){
     return new Promise(function(resolve){
@@ -94,20 +90,21 @@
   async function playSequence(){
     accepting = false;
     setPadsEnabled(false);
-    statusText.textContent = "Watch closely…";
+    B.stage.classList.add("watching");
+    setStatus("Watch"); setLamps(0);
     await new Promise(function(r){ setTimeout(r, 500); });
     for (var i = 0; i < sequence.length; i++){
       await lightPad(sequence[i], 480);
+      setLamps(i + 1);
     }
     playerIndex = 0;
     accepting = true;
     setPadsEnabled(true);
-    statusText.textContent = "Your turn — repeat it";
+    B.stage.classList.remove("watching");
+    setStatus("Repeat it"); setLamps(0);
   }
 
-  function setPadsEnabled(on){
-    pads.forEach(function(p){ p.disabled = !on; });
-  }
+  function setPadsEnabled(on){ pads.forEach(function(p){ p.disabled = !on; }); }
 
   function onPadPress(i){
     if (!accepting) return;
@@ -117,15 +114,17 @@
 
     if (i === sequence[playerIndex]){
       playerIndex++;
+      setLamps(playerIndex);
       if (playerIndex >= sequence.length){
         accepting = false;
         setPadsEnabled(false);
-        complete();
+        setStatus("Unlocked");
+        Retro.finish("sequence-lock", "Lock released");
       }
     } else {
       accepting = false;
       setPadsEnabled(false);
-      statusText.textContent = "Not quite — watch again";
+      setStatus("Not quite", "bad");
       setTimeout(playSequence, 700);
     }
   }
@@ -135,18 +134,6 @@
   });
 
   newSequence();
-
-  function complete(){
-    statusText.style.display = "none";
-    doneBanner.style.display = "block";
-    setTimeout(function(){
-      try{
-        if (window.parent && window.parent !== window){
-          window.parent.postMessage({ type: "task-complete", task: "sequence-lock" }, "*");
-        }
-      }catch(e){}
-    }, 900);
-  }
 </script>
 </body>
 </html>
