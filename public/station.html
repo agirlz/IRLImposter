@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>IRL Imposter — Station</title>
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
 <style>
   body{ padding-bottom: 100px; transition: background 0.4s ease; }
 
@@ -367,67 +368,93 @@
     .role-badge{ width: 84px; height: 84px; margin-bottom: 4px; }
     .role-title{ font-size: 20px; margin-bottom: 4px; }
   }
-  /* Phone-first, 13-slide tutorial. Keep navigation outside the swipe area. */
-  #overlay-tutorial { padding: 12px; }
-  #overlay-tutorial .panel { position:relative; max-width:440px; height:min(560px, calc(100dvh - 24px)); max-height:calc(100dvh - 24px); padding:60px 16px 14px; display:flex; flex-direction:column; overflow:hidden; }
-  #overlay-tutorial .tutorial-close-btn { position:absolute; top:8px; right:10px; left:auto; width:auto; min-height:44px; min-width:72px; font-size:13px; opacity:1; }
-  #tutorialEyebrow { flex:none; font-size:11px; margin-bottom:8px; }
-  #tutorialSlideBody { flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; gap:10px; touch-action:pan-y pinch-zoom; }
-  #tutorialSlideBody h2 { margin:0; text-align:center; font-size:23px; line-height:1.12; }
-  #tutorialSlideBody .tutorial-icon-big { font-size:48px; margin:0; }
-  .tutorial-copy { margin:0; text-align:center; font-family:Arial,sans-serif; font-size:15px; line-height:1.5; color:var(--text); }
-  .tutorial-copy span { display:block; }
-  .tutorial-art { display:flex; flex-direction:column; justify-content:center; gap:5px; }
-  .tutorial-diagram { display:flex; justify-content:center; gap:7px; }
-  .tutorial-mini { flex:1; min-width:0; min-height:76px; border:1px solid #6cc7ff80; border-radius:12px; background:#111e29; display:flex; align-items:center; justify-content:center; flex-direction:column; gap:6px; padding:8px 4px; text-align:center; }
-  .tutorial-mini b { font:700 20px Arial,sans-serif; color:#e6f6ff; }
-  .tutorial-mini span { font:700 10px/1.25 Arial,sans-serif; }
-  .tutorial-mini.green { border-color:#3ddc84; color:#3ddc84; }
-  .tutorial-mini.danger { border-color:#ff5252; color:#ff8888; }
-  .tutorial-mini.amber { border-color:#ffb020; color:#ffcb65; }
-  .tutorial-mini .tc-icon { width:60px; height:60px; }
-  .tutorial-demo-note { font:12px/1.3 Arial,sans-serif; text-align:center; color:var(--text-dim); }
-  .tutorial-map { width:100%; height:100px; }
-  #overlay-tutorial .tutorial-nav { flex:none; display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px; }
-  #tutorialDots { grid-column:1 / -1; grid-row:1; display:flex; justify-content:center; gap:0; }
-  #tutorialDots button { background:none; border:0; padding:0; width:22px; height:28px; display:grid; place-items:center; }
-  #tutorialDots button::after { content:''; width:6px; height:6px; border-radius:50%; background:#71808c; }
-  #tutorialDots button.on::after { background:#6cc7ff; box-shadow:0 0 6px #6cc7ff; }
-  #tutorialBackBtn, #tutorialNextBtn { min-height:44px; width:100%; margin:0; }
-  #tutorialBackBtn:disabled { opacity:.35; }
-  #overlay-tutorial button:focus-visible { outline:2px solid #6cc7ff; outline-offset:2px; }
-  @media(max-width:360px) { .tutorial-copy{font-size:13px} #tutorialSlideBody h2{font-size:20px} #tutorialDots button{width:19px} }
-  @media(max-height:580px) { #overlay-tutorial .panel{padding-top:52px} #tutorialSlideBody{gap:6px} #tutorialSlideBody .tutorial-icon-big{font-size:34px} .tutorial-mini{min-height:60px} .tutorial-map{height:72px} .tutorial-mini .tc-icon{width:44px;height:44px} }
+  /* ---- Tutorial: Retro Explorer painted skin. Every surface is a shared
+     sprite from art/ drawn as a 9-slice (so it fits any size without
+     stretching its rim); all text and diagrams stay live. ---- */
+  #overlay-tutorial { padding: 12px; background: rgba(7,28,25,.94); font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif; }
+  #overlay-tutorial .panel { position: relative; max-width: 440px; height: min(600px, calc(100dvh - 34px)); max-height: calc(100dvh - 34px);
+    display: flex; flex-direction: column; overflow: visible; isolation: isolate; background: none;
+    border-style: solid; border-width: 28px 20px 40px; border-image: url('art/valve/02-ivory-panel.webp') 110 fill / 28px 20px 40px stretch;
+    border-radius: 30px; box-shadow: 0 0 0 7px #24524a, 0 0 0 9px #0f2c27, 0 18px 50px #000a; padding: 40px 2px 4px; color: #183634; }
+  #overlay-tutorial .panel::after { content: ''; position: absolute; left: 4%; right: 4%; bottom: -30px; height: 16px;
+    background: url('art/valve/14-hazard-strip.webp') center / 100% 100% no-repeat; }
+  #overlay-tutorial .tutorial-close-btn { position: absolute; top: -16px; right: -10px; left: auto; width: 50px; min-width: 50px; height: 52px; min-height: 44px;
+    padding: 0; border: 0; border-radius: 12px; background: url('art/valve/09-close-button.webp') center / 100% 100% no-repeat; box-shadow: none;
+    color: transparent; font-size: 0; opacity: 1; z-index: 2; }
+  #overlay-tutorial .tutorial-close-btn:active { transform: translateY(2px); filter: brightness(.92); }
+  #tutorialEyebrow { position: absolute; top: -14px; left: 2px; right: 50px; height: 42px; margin: 0; padding: 0 10px; display: grid; place-items: center;
+    border-style: solid; border-width: 10px 18px; border-image: url('art/valve/04-room-plaque.webp') 46 70 fill / 10px 18px stretch;
+    font: 400 14px 'Lilita One', 'Arial Rounded MT Bold', sans-serif; letter-spacing: .1em; color: #20463b; opacity: 1; }
+  #tutorialSlideBody { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 10px; touch-action: pan-y pinch-zoom; }
+  #tutorialSlideBody h2 { margin: 0; text-align: center; padding: 2px 6px 4px;
+    border-style: solid; border-width: 12px 18px; border-image: url('art/valve/03-title-plate.webp') 60 80 fill / 12px 18px stretch;
+    font: 400 22px/1.1 'Lilita One', 'Arial Rounded MT Bold', sans-serif; letter-spacing: .03em; text-transform: uppercase; color: #f6e7bc; text-shadow: 0 2px 0 #0c2a24; }
+  .tutorial-copy { margin: 0; text-align: center; font: 800 15px/1.45 'Nunito', 'Segoe UI', sans-serif; color: #183634; }
+  .tutorial-copy span { display: block; }
 
-  /* Retro Explorer: reuse the shared shaded art, keep all content live. */
-  #overlay-tutorial { background:rgba(7,28,25,.94); color:#173f37; font-family:'Trebuchet MS',Arial,sans-serif; }
-  #overlay-tutorial .panel { isolation:isolate; border:7px solid #28594f; border-radius:28px; padding:62px 15px 25px; background:#e7d0a2 url('art/valve/02-ivory-panel.webp') center/100% 100% no-repeat; box-shadow:inset 0 0 0 2px #91a28a,0 18px 50px #0009; }
-  #overlay-tutorial .panel::after { content:''; position:absolute; height:13px; bottom:3px; left:25px; right:25px; z-index:-1; background:url('art/valve/14-hazard-strip.webp') center/100% 100% no-repeat; border-radius:4px; }
-  #overlay-tutorial .tutorial-close-btn { width:48px; min-width:48px; height:48px; padding:0; top:7px; right:8px; border:0; background:url('art/valve/09-close-button.webp') center/100% 100% no-repeat; box-shadow:none; color:transparent; font-size:0; }
-  #tutorialEyebrow { position:absolute; top:13px; left:16px; right:69px; height:36px; display:grid; place-items:center; padding:0 12px; margin:0; color:#20463b; background:url('art/valve/04-room-plaque.webp') center/100% 100% no-repeat; font:bold 11px 'Trebuchet MS',Arial,sans-serif; letter-spacing:.1em; }
-  #tutorialSlideBody { gap:9px; }
-  #tutorialSlideBody h2 { background:url('art/valve/03-title-plate.webp') center/100% 100% no-repeat; padding:12px 12px; border-radius:14px; color:#ffebbb; font-family:'Trebuchet MS',Arial,sans-serif; font-size:21px; font-weight:900; text-shadow:0 2px 1px #102d27; }
-  #tutorialSlideBody .tutorial-icon-big { align-self:center; min-width:74px; padding:6px 14px; font-size:39px; border-radius:18px; background:#19483b; border:3px solid #b6a581; box-shadow:inset 0 3px 9px #0008,0 2px 0 #fff7; }
-  #overlay-tutorial .tutorial-copy { color:#183f35; font-family:'Trebuchet MS',Arial,sans-serif; font-weight:700; font-size:14px; line-height:1.5; }
-  #overlay-tutorial .tutorial-mini { background:linear-gradient(#224c40,#103329); border:4px solid #c2ac80; border-radius:15px; box-shadow:inset 0 3px 8px #0009,0 2px 1px #785e3b; color:#ffe8b6; }
-  #overlay-tutorial .tutorial-mini b { color:#c1ffd3; font-family:'Trebuchet MS',Arial,sans-serif; text-shadow:0 0 8px #60dc9a55; }
-  #overlay-tutorial .tutorial-mini.green { border-color:#83af83; }
-  #overlay-tutorial .tutorial-mini.danger { border-color:#bb6947; }
-  #overlay-tutorial .tutorial-mini.amber { border-color:#d9a128; }
-  #overlay-tutorial .tutorial-demo-note { color:#36594c; font-weight:700; }
-  #overlay-tutorial .tutorial-map { background:#153c33; border:4px solid #c2ac80; border-radius:15px; padding:5px; }
-  #overlay-tutorial .tutorial-nav { margin-top:8px; gap:6px; }
-  #tutorialDots button { border-radius:0; box-shadow:none; }
-  #tutorialDots button::after { width:7px; height:7px; background:#577466; box-shadow:inset 0 1px 2px #0008; border:1px solid #b9a278; }
-  #tutorialDots button.on::after { background:#a6ffd0; box-shadow:0 0 5px #0e9f59; border-color:#386248; }
-  #overlay-tutorial #tutorialBackBtn, #overlay-tutorial #tutorialNextBtn { border:0; border-radius:13px; color:#163e33; font:bold 15px 'Trebuchet MS',Arial,sans-serif; letter-spacing:.02em; box-shadow:none; background-position:center; background-size:100% 100%; background-repeat:no-repeat; }
-  #tutorialBackBtn { background-image:url('art/keypad/key-cream-normal.webp'); }
-  #tutorialBackBtn:active { background-image:url('art/keypad/key-cream-pressed.webp'); }
-  #tutorialNextBtn { background-image:url('art/keypad/key-yellow-normal.webp'); }
-  #tutorialNextBtn:active { background-image:url('art/keypad/key-yellow-pressed.webp'); }
-  #overlay-tutorial button:focus-visible { outline:3px solid #007c61; outline-offset:2px; }
-  @media(max-width:360px) { #overlay-tutorial .tutorial-copy{font-size:12px} #tutorialSlideBody h2{font-size:18px;padding:10px} #overlay-tutorial .panel{padding-left:10px;padding-right:10px} }
-  @media(max-height:580px) { #overlay-tutorial .panel{padding-top:55px;padding-bottom:20px} #tutorialSlideBody{gap:5px} #tutorialSlideBody .tutorial-icon-big{font-size:28px;padding:3px 10px} #tutorialSlideBody h2{padding:8px} #overlay-tutorial .tutorial-mini{min-height:52px;padding:5px 3px} #overlay-tutorial .tutorial-nav{margin-top:5px} }
+  /* Slide art pieces */
+  .tutorial-art { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 0; }
+  .tz-row { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+  .tz-col { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 6px; min-width: 0; }
+  .tz-img { display: block; height: auto; flex: none; filter: drop-shadow(0 5px 5px rgba(0,0,0,.35)); }
+  .tz-crt { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-width: 0;
+    border-style: solid; border-width: 12px 14px; border-image: url('art/valve/12-crt-display.webp') 70 90 fill / 12px 14px stretch;
+    padding: 2px 6px; font: 400 19px/1.15 'Lilita One', 'Arial Rounded MT Bold', sans-serif; letter-spacing: .05em; text-transform: uppercase;
+    color: #a9ffc4; text-shadow: 0 0 10px rgba(56,216,124,.85); white-space: nowrap; }
+  .tz-crt small { display: block; font-size: 12px; letter-spacing: .06em; opacity: .85; line-height: 1.2; }
+  .tz-crt.bad { color: #ffb08a; text-shadow: 0 0 10px rgba(255,110,60,.8); }
+  .tz-crt.amber { color: #ffd468; text-shadow: 0 0 10px rgba(255,170,40,.75); }
+  .tz-crt svg { display: block; }
+  .tz-plaque { border-style: solid; border-width: 10px 16px; border-image: url('art/valve/04-room-plaque.webp') 46 70 fill / 9px 16px stretch;
+    padding: 2px 8px; text-align: center; font: 400 17px 'Lilita One', 'Arial Rounded MT Bold', sans-serif; letter-spacing: .06em; color: #183634; text-transform: uppercase; white-space: nowrap; }
+  .tz-key { display: grid; place-items: center; min-width: 60px; min-height: 56px; padding: 0 6px 3px;
+    border-style: solid; border-width: 13px 15px; border-image: url('art/keypad/key-cream-normal.webp') 62 70 fill / 13px 15px stretch;
+    font: 400 25px 'Lilita One', 'Arial Rounded MT Bold', sans-serif; letter-spacing: .04em; color: #183634; text-transform: uppercase; white-space: nowrap; }
+  .tz-key.yellow { border-image-source: url('art/keypad/key-yellow-normal.webp'); }
+  .tz-key.coral { border-image-source: url('art/keypad/key-coral-normal.webp'); color: #3a120a; }
+  .tz-key.down { border-image-source: url('art/keypad/key-cream-pressed.webp'); padding-top: 3px; padding-bottom: 0; }
+  .tz-key.yellow.down { border-image-source: url('art/keypad/key-yellow-pressed.webp'); }
+  .tz-gauge { position: relative; width: 122px; flex: none; text-align: center; }
+  .tz-gauge .face { position: absolute; left: 13%; top: 13%; width: 74%; height: 74%; border-radius: 50%;
+    background: radial-gradient(circle at 50% 40%, #1d4d3c, #0b241c 70%); box-shadow: inset 0 4px 10px rgba(0,0,0,.7); }
+  .tz-gauge img { position: relative; display: block; width: 100%; }
+  .tz-gauge b { position: absolute; left: 0; right: 0; top: 0; height: 122px; display: grid; place-items: center; align-content: center;
+    font: 400 26px/1 'Lilita One', 'Arial Rounded MT Bold', sans-serif; }
+  .tz-gauge b small { font-size: 21px; }
+  .tz-gauge span { display: block; margin-top: 3px; font: 400 13px 'Lilita One', 'Arial Rounded MT Bold', sans-serif; letter-spacing: .06em; color: #183634; }
+  .tz-note { font: 800 12.5px/1.3 'Nunito', 'Segoe UI', sans-serif; color: #3e5a52; text-align: center; }
+  .tz-deck { display: block; width: 100%; max-width: 330px; height: auto; border-radius: 14px; background: #12312a; border: 4px solid #c2ac80; box-shadow: inset 0 3px 10px rgba(0,0,0,.6); }
+  .tz-crt .tc-icon { width: 70px; height: 70px; }
+
+  /* Navigation: dots on top, painted Back / Next keys below */
+  #overlay-tutorial .tutorial-nav { flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; margin-top: 8px; }
+  #tutorialDots { grid-column: 1 / -1; grid-row: 1; display: flex; justify-content: center; gap: 0; }
+  #tutorialDots button { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 0; width: 22px; height: 26px; min-height: 0; display: grid; place-items: center; }
+  #tutorialDots button::after { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #577466; border: 1px solid #b9a278; box-shadow: inset 0 1px 2px #0008; }
+  #tutorialDots button.on::after { background: #a6ffd0; border-color: #386248; box-shadow: 0 0 6px #0e9f59; }
+  #overlay-tutorial #tutorialBackBtn, #overlay-tutorial #tutorialNextBtn { width: 100%; margin: 0; min-height: 50px; padding: 0 4px 3px; background: none; box-shadow: none; border-radius: 0;
+    border-style: solid; border-width: 14px 16px; border-image: url('art/keypad/key-cream-normal.webp') 62 70 fill / 14px 16px stretch;
+    font: 400 17px 'Lilita One', 'Arial Rounded MT Bold', sans-serif; letter-spacing: .05em; color: #183634; text-transform: uppercase; transition: none; }
+  #overlay-tutorial #tutorialBackBtn:active:not(:disabled) { border-image-source: url('art/keypad/key-cream-pressed.webp'); padding: 3px 4px 0; transform: none; }
+  #overlay-tutorial #tutorialNextBtn { border-image-source: url('art/keypad/key-yellow-normal.webp'); color: #2a2205; }
+  #overlay-tutorial #tutorialNextBtn:active { border-image-source: url('art/keypad/key-yellow-pressed.webp'); padding: 3px 4px 0; transform: none; }
+  #tutorialBackBtn:disabled { opacity: .4; filter: saturate(.4); }
+  #overlay-tutorial button:focus-visible { outline: 3px solid #007c61; outline-offset: 2px; }
+
+  @media (max-width: 360px) {
+    #tutorialSlideBody h2 { font-size: 19px; }
+    .tutorial-copy { font-size: 13.5px; }
+    .tz-crt { font-size: 16px; } .tz-crt small { font-size: 11px; } .tz-key { font-size: 21px; min-width: 50px; } .tz-gauge { width: 100px; } .tz-gauge b { height: 100px; } .tz-plaque { font-size: 15px; }
+  }
+  @media (max-height: 620px) {
+    #overlay-tutorial .panel { padding-top: 34px; }
+    #tutorialSlideBody { gap: 6px; }
+    #tutorialSlideBody h2 { font-size: 19px; }
+    .tutorial-copy { font-size: 13.5px; line-height: 1.35; }
+    .tutorial-art { transform: scale(.86); margin: -10px 0; }
+    #overlay-tutorial .tutorial-nav { margin-top: 4px; }
+    #overlay-tutorial #tutorialBackBtn, #overlay-tutorial #tutorialNextBtn { min-height: 44px; }
+  }
 </style>
 </head>
 <body>

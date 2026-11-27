@@ -983,24 +983,47 @@ const TUTORIAL_SLIDES = [
   }
 ];
 
+// Each slide's picture, built from the shared painted sprites in art/
+// (screens, plaques, keys, gauge, home illustrations). Labels stay live
+// text so they can be edited here.
 function tutorialVisual(kind) {
-  const tile = (icon, text, color = '') => `<div class="tutorial-mini ${color}"><b>${icon}</b><span>${text}</span></div>`;
-  const row = (...items) => `<div class="tutorial-diagram">${items.join('')}</div>`;
-  const note = text => `<div class="tutorial-demo-note">${text}</div>`;
+  const row = (...items) => `<div class="tz-row">${items.join('')}</div>`;
+  const col = (...items) => `<div class="tz-col">${items.join('')}</div>`;
+  const crt = (html, cls = '') => `<div class="tz-crt ${cls}">${html}</div>`;
+  const plaque = text => `<div class="tz-plaque">${text}</div>`;
+  const key = (label, cls = '') => `<div class="tz-key ${cls}">${label}</div>`;
+  const img = (src, w) => `<img class="tz-img" src="art/${src}" width="${w}" alt="">`;
+  const gauge = (value, label, cls) => `<div class="tz-gauge"><div class="face"></div><img src="art/modules/power-gauge-bezel.webp" alt=""><b class="tz-crt ${cls}" style="border:0;padding:0">${value}</b><span>${label}</span></div>`;
+  const note = text => `<div class="tz-note">${text}</div>`;
+  const deck = (dots, aria) => {
+    // Three rooms off a corridor; dots = players in each room.
+    const rooms = ['Electrical', 'Kitchen', 'Reactor'];
+    let s = `<svg class="tz-deck" viewBox="0 0 300 120" role="img" aria-label="${aria}"><path d="M20 98H280" stroke="#2d5a4d" stroke-width="12" stroke-linecap="round"/>`;
+    rooms.forEach((r, i) => {
+      const x = 14 + i * 96;
+      s += `<path d="M${x + 43} 78V98" stroke="#2d5a4d" stroke-width="7"/><rect x="${x}" y="12" width="86" height="66" rx="10" fill="#1c4a3c" stroke="#c2ac80" stroke-width="3"/>` +
+        `<text x="${x + 43}" y="30" text-anchor="middle" font-size="12" fill="#f6e7bc" font-family="Lilita One, sans-serif" letter-spacing="1">${r.toUpperCase()}</text>`;
+      for (let d = 0; d < dots[i]; d++) {
+        const px = x + 43 + (d - (dots[i] - 1) / 2) * 20;
+        s += `<circle cx="${px}" cy="48" r="6" fill="#a5ffc2" style="filter:drop-shadow(0 0 4px #66ed9c)"/><path d="M${px - 7} 66Q${px} 52 ${px + 7} 66" fill="none" stroke="#a5ffc2" stroke-width="5"/>`;
+      }
+    });
+    return s + '</svg>';
+  };
   switch (kind) {
-    case 'welcome': return row(tile('🏠 🚀', 'HOUSE = SHIP'), tile('👤 ?', 'ONE IMPOSTER', 'danger'));
-    case 'join': return row(tile('NAME: ALEX', 'JOIN AT ANY SCREEN'), tile('472', 'YOUR PIN ALL NIGHT'));
-    case 'rooms': return row(tile('⚡', 'Electrical', 'amber'), tile('☢', 'Reactor', 'danger'), tile('⚙', 'Engineering', 'green'));
-    case 'spread': return `<svg class="tutorial-map" viewBox="0 0 300 110" aria-label="Players spread into three separate rooms" role="img"><path d="M15 100V40L150 8 285 40V100Z" fill="#182c31" stroke="#6cc7ff" stroke-width="3"/><path d="M105 30V100M195 30V100" stroke="#6cc7ff" stroke-width="2"/><g fill="#3ddc84"><circle cx="60" cy="60" r="9"/><circle cx="150" cy="60" r="9"/><circle cx="240" cy="60" r="9"/></g><path d="M45 88Q60 64 75 88M135 88Q150 64 165 88M225 88Q240 64 255 88" fill="none" stroke="#3ddc84" stroke-width="8"/><text x="150" y="105" text-anchor="middle" fill="#fff" font-size="18">←                    →</text></svg>`;
-    case 'login': return row(tile('4 7 2', 'ENTER PIN'), tile('☝', 'HOLD TO REVEAL'));
-    case 'roles': return row(`<div class="tutorial-mini green">${TUTORIAL_ROLE_ART[0]}<span>CREWMATE</span></div>`, `<div class="tutorial-mini danger">${TUTORIAL_ROLE_ART[1]}<span>IMPOSTER</span></div>`)+note('Imposter gets fake tasks, too.');
-    case 'route': return row(tile('✓', 'TASK COMPLETE'), tile('Kitchen →', 'YOUR NEXT ROOM'))+note('Everyone has a different route.');
-    case 'logout': return row(tile('LOG OUT NOW', 'KEEP YOUR ROLE PRIVATE', 'danger'));
-    case 'tagged': return `<svg class="tutorial-map" viewBox="0 0 300 110" role="img" aria-label="A player kneels quietly"><circle cx="140" cy="22" r="12" fill="#6cc7ff"/><path d="M140 39L135 64 165 76 165 99M135 64L110 91 86 91M139 46L168 53" fill="none" stroke="#6cc7ff" stroke-width="10" stroke-linecap="round"/><text x="186" y="32" fill="#fff" font-size="24">shh…</text></svg>`+note('Wait to be found and declared dead.');
-    case 'alert': return row(tile('RED ALERT', 'NEAREST SCREEN', 'danger'), tile('👥', 'MEET FACE TO FACE'));
-    case 'vote': return row(tile('ALEX  ▏▏▏', 'MOST VOTES: EJECT'), tile('SKIP / TIE', 'NOBODY EJECTED'));
-    case 'sabotage': return row(tile('⚡ 3:00', 'LIGHTS: NO TIMEOUT PENALTY', 'amber'), tile('☢ 1:15', 'MELTDOWN: FIX OR LOSE', 'danger'))+note('Reactor: 4-second hold together.');
-    case 'win': return row(tile('🏆', 'CREW', 'green'), tile('🏆', 'IMPOSTER', 'danger'))+note('Equal numbers = Imposters match remaining crew.');
+    case 'welcome': return row(img('home/home-ship-porthole.webp', 128), col(crt('House<small>= the ship</small>'), crt('1 Imposter<small>hidden aboard</small>', 'bad')));
+    case 'join': return row(img('home/home-station-terminal.webp', 124), col(plaque('Name: Alex'), crt('PIN 472<small>yours all night</small>')));
+    case 'rooms': return row(img('home/home-station-terminal.webp', 100), col(plaque('⚡ Electrical'), plaque('☢ Reactor'), plaque('⚙ Engineering')));
+    case 'spread': return deck([1, 1, 1], 'One player in each of three rooms');
+    case 'login': return col(row(key('4'), key('7', 'down'), key('2')), row(key('Hold to reveal', 'yellow')));
+    case 'roles': return row(crt(`${TUTORIAL_ROLE_ART[0]}Crewmate`), crt(`${TUTORIAL_ROLE_ART[1]}Imposter`, 'bad')) + note('The Imposter gets fake tasks, too.');
+    case 'route': return col(crt('✓ Task complete'), plaque('Next: Kitchen →')) + note('Everyone has a different route.');
+    case 'logout': return row(key('Log out', 'coral'), crt('Role<small>hidden</small>'));
+    case 'tagged': return crt(`<svg viewBox="0 0 200 80" width="190" role="img" aria-label="A tagged player kneels quietly"><circle cx="86" cy="14" r="9" fill="#a5ffc2"/><path d="M86 27L82 46 104 55 104 72M82 46L64 66 46 66M85 32L106 37" fill="none" stroke="#a5ffc2" stroke-width="8" stroke-linecap="round"/><text x="122" y="28" fill="#a5ffc2" font-size="20" font-family="Lilita One, sans-serif">shh…</text></svg>`) + note('Wait to be found and declared dead.');
+    case 'alert': return row(key('🚨 Red alert', 'coral'), crt('Meet<small>face to face</small>'));
+    case 'vote': return row(crt('Alex ▮▮▮<small>most votes:<br>ejected</small>'), crt('Skip / tie<small>nobody<br>ejected</small>', 'amber'));
+    case 'sabotage': return row(gauge('⚡<small>3:00</small>', 'Lights', 'amber'), gauge('☢<small>1:15</small>', 'Meltdown', 'bad')) + note('Reactor: two people hold for 4 seconds.');
+    case 'win': return row(crt('Crew wins<small>all tasks done<br>or Imposter out</small>'), crt('Imposter wins<small>equals the crew<br>or meltdown</small>', 'bad'));
     default: return '';
   }
 }
@@ -1010,7 +1033,7 @@ let tutorialPreviousOverflow = '';
 function renderTutorialSlide() {
   const i = state.tutorialIndex, slide = TUTORIAL_SLIDES[i];
   $('#tutorialEyebrow').textContent = `Tutorial · ${i + 1} of ${TUTORIAL_SLIDES.length}`;
-  $('#tutorialSlideBody').innerHTML = `<div class="tutorial-icon-big" aria-hidden="true">${slide.icon}</div><h2 id="tutorialHeading">${escapeHtml(slide.title)}</h2><div class="tutorial-art">${tutorialVisual(slide.visual)}</div><p class="tutorial-copy">${slide.lines.map(line => `<span>${escapeHtml(line)}</span>`).join('')}</p>`;
+  $('#tutorialSlideBody').innerHTML = `<h2 id="tutorialHeading">${escapeHtml(slide.title)}</h2><div class="tutorial-art">${tutorialVisual(slide.visual)}</div><p class="tutorial-copy">${slide.lines.map(line => `<span>${escapeHtml(line)}</span>`).join('')}</p>`;
   const dots = $('#tutorialDots');
   dots.innerHTML = '';
   TUTORIAL_SLIDES.forEach((slide, idx) => {

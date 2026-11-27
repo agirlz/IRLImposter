@@ -5,11 +5,12 @@
 //                   game and Supabase relays messages between phones. The
 //                   publish workflow switches this on; add ?online=1 to any
 //                   page to try online mode from a local server.
-// The Supabase project is the one Upped uses. Its URL and publishable key are
+// The Supabase project is "JTiberiusS's Project" (IRL Imposter's own, moved
+// off the Upped project on 2026-11-27 after that one went offline). Its URL and publishable key are
 // public by design (they ship inside every web app); IRL Imposter only uses
 // its live messaging, never its database.
 window.IRL_CONFIG = {
   online: false,
-  supabaseUrl: "https://lvmbzqlkwnbvtnmukkfc.supabase.co",
-  supabaseKey: "sb_publishable_qTzEtpahbwAFL8UDt_DSsQ_PiAxPlRs",
+  supabaseUrl: "https://bsevemxhdcbujjwyiwui.supabase.co",
+  supabaseKey: "sb_publishable_cbgif0qcx1aqiIjuCMrMpg_t9nSUp6K",
 };
