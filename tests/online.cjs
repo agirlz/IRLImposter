@@ -30,7 +30,7 @@ run(async () => {
   };
 
   // ---- host
-  const host = await open(`host.html?online=1&room=${room}&tune=${tune}`, { width: 390, height: 844 });
+  const host = await open(`host.html?online=1&station=0&room=${room}&tune=${tune}`, { width: 390, height: 844 });
   await host.waitForFunction(() => document.querySelector("#serverCodeValue").textContent.length === 4);
   check("Host shows the room code", (await host.textContent("#serverCodeValue")) === room);
   const hostEmit = (ev, payload) => host.evaluate(([e, p]) => new Promise((res) => { socket.emit(e, p, res); setTimeout(res, 400); }), [ev, payload || {}]);

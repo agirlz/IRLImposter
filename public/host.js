@@ -213,6 +213,68 @@ function renderServerCode() {
   $("#serverCodePanel").hidden = false;
 }
 renderServerCode();
+
+// ---- This device as a station: the Station tab holds a real station page
+// in a frame inside this same tab (a second browser tab would get paused
+// in the background and stall the game). It joins and gets a section like
+// any other terminal; sounds come from this page so nothing doubles up.
+const hostStation = document.getElementById("hostStation");
+(function loadHostStation() {
+  // ?station=0 turns it off (a host device that should not be a terminal).
+  if (new URLSearchParams(location.search).get("station") === "0") {
+    document.querySelector(".host-tabs").hidden = true;
+    document.body.classList.add("no-station");
+    return;
+  }
+  const url = new URL(window.IRL_DEMO ? "station.html?demo=login" : stationUrl());
+  url.searchParams.set("embedded", "1");
+  hostStation.src = url.href;
+})();
+function showTab(which) {
+  const station = which === "station";
+  document.getElementById("stationPane").hidden = !station;
+  document.getElementById("controlPane").hidden = station;
+  document.body.classList.toggle("on-station", station);
+  [["tabControl", !station], ["tabStation", station]].forEach(([id, on]) => {
+    const b = document.getElementById(id); b.classList.toggle("on", on); b.setAttribute("aria-selected", on);
+  });
+  if (!station) window.scrollTo(0, 0);
+}
+document.getElementById("tabControl").addEventListener("click", () => showTab("control"));
+document.getElementById("tabStation").addEventListener("click", () => showTab("station"));
+
+// ---- The host as a player: register from here, keep the PIN private
+// (hold to see it), and remember it on this device.
+const HOST_PLAYER_KEY = "irl-host-player";
+let hostPlayer = null;
+try { hostPlayer = JSON.parse(localStorage.getItem(HOST_PLAYER_KEY) || "null"); } catch (e) { hostPlayer = null; }
+function renderHostPlayer() {
+  $("#hostJoinForm").hidden = !!hostPlayer;
+  $("#hostPlaying").hidden = !hostPlayer;
+  if (hostPlayer) { $("#hostPlayerName").textContent = hostPlayer.name; $("#hostPinValue").textContent = hostPlayer.pin; }
+}
+function hostJoin() {
+  const name = $("#hostNameInput").value.trim();
+  $("#hostJoinError").textContent = "";
+  if (!name) { $("#hostJoinError").textContent = "Enter your name first."; return; }
+  socket.emit("station:register", { name }, (res) => {
+    if (!res || !res.ok) { $("#hostJoinError").textContent = (res && res.message) || "Couldn't join."; return; }
+    hostPlayer = { id: res.playerId, name: res.name, pin: res.pin };
+    try { localStorage.setItem(HOST_PLAYER_KEY, JSON.stringify(hostPlayer)); } catch (e) {}
+    renderHostPlayer();
+    if (window.SFX) SFX.chime();
+  });
+}
+$("#hostJoinBtn").addEventListener("click", hostJoin);
+$("#hostNameInput").addEventListener("keydown", (e) => { if (e.key === "Enter") hostJoin(); });
+(function bindPinHold() {
+  const btn = $("#hostPinHoldBtn"), val = $("#hostPinValue");
+  btn.addEventListener("pointerdown", (e) => { e.preventDefault(); try { btn.setPointerCapture(e.pointerId); } catch (err) {} val.hidden = false; });
+  const hideIt = () => { val.hidden = true; };
+  ["pointerup", "pointercancel", "lostpointercapture", "blur"].forEach((ev) => btn.addEventListener(ev, hideIt));
+  btn.addEventListener("contextmenu", (e) => e.preventDefault());
+})();
+renderHostPlayer();
 renderNetworkInfo(); // independent of whether a game key could be derived
 
 // ---- Network info: collapsed by default — the raw IP/address, useful only
@@ -254,7 +316,18 @@ function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
+let lastHostPhase = null;
 socket.on("lobby:update", ({ phase, players, sections, sectionStaffing, sectionRooms, roundSections }) => {
+  // A host player from an earlier game this device ran isn't in this one.
+  if (hostPlayer && !players.some((p) => p.id === hostPlayer.id)) {
+    hostPlayer = null;
+    try { localStorage.removeItem(HOST_PLAYER_KEY); } catch (e) {}
+    renderHostPlayer();
+  }
+  $("#hostPlayerPanel").hidden = phase !== "lobby" && !hostPlayer;
+  // A host who's playing goes straight to their station when the round starts.
+  if (hostPlayer && lastHostPhase === "lobby" && phase === "active") showTab("station");
+  lastHostPhase = phase;
   $("#phaseText").textContent = phase[0].toUpperCase() + phase.slice(1);
   const inLobby = phase === "lobby";
   $("#sectionsPanel").hidden = !inLobby;
@@ -319,11 +392,14 @@ socket.on("progress:update", (payload) => {
   const pct = payload.totalTasks ? Math.round((payload.doneTasks / payload.totalTasks) * 100) : 0;
   $("#overallBar").style.width = pct + "%";
   $("#overallText").textContent = `${payload.doneTasks}/${payload.totalTasks} crew tasks complete`;
+  // Per-player counts stay hidden during a round: the Imposter's fake tasks
+  // don't count toward the crew total, so adding them up could give them
+  // away (and the host may be playing). Who's in or out is still shown.
   const list = $("#progressList");
   list.innerHTML = "";
   payload.players.forEach((p) => {
     const li = document.createElement("li");
-    li.innerHTML = `<span>${escapeHtml(p.name)}${p.alive ? "" : " (down)"}</span><span class="pill ${p.alive ? "alive" : "dead"}"><span class="dot"></span>${p.doneCount}/${p.totalCount}</span>`;
+    li.innerHTML = `<span>${escapeHtml(p.name)}</span><span class="pill ${p.alive ? "alive" : "dead"}"><span class="dot"></span>${p.alive ? "in" : "down"}</span>`;
     list.appendChild(li);
   });
 });

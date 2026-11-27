@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="retro painted">
+<html lang="en" class="retro painted host-page">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -38,7 +38,14 @@
 </style>
 </head>
 <body>
-<div class="hull">
+<!-- This device is the host AND a station: Control is the dashboard, Station
+     is this device's own terminal. Same tab, so the game never gets paused. -->
+<nav class="host-tabs" role="tablist">
+  <button id="tabControl" role="tab" aria-selected="true" class="on">🛠 Control</button>
+  <button id="tabStation" role="tab" aria-selected="false">📟 Station</button>
+</nav>
+<div id="stationPane" hidden><iframe id="hostStation" title="This device's station"></iframe></div>
+<div class="hull" id="controlPane">
 <div class="wrap">
   <div class="eyebrow">IRL Imposter</div>
   <h1 class="title">Host Dashboard</h1>
@@ -50,6 +57,23 @@
     </div>
     <p class="hint mt" id="joinHint"></p>
     <button id="soundToggle" class="block mt">🔊 Sound: On</button>
+  </section>
+
+  <section class="panel" id="hostPlayerPanel">
+    <h2>Play too</h2>
+    <div id="hostJoinForm">
+      <p class="hint">Join as a player from here. You get a PIN like everyone else, and this device is also a station (the Station tab).</p>
+      <div class="row mt">
+        <input type="text" id="hostNameInput" maxlength="24" placeholder="Your name" autocomplete="off">
+        <button id="hostJoinBtn" class="primary">Join</button>
+      </div>
+      <div id="hostJoinError" class="hint mt" style="color:var(--bad)"></div>
+    </div>
+    <div id="hostPlaying" hidden>
+      <p class="hint">You're playing as <b id="hostPlayerName"></b>. Log in at any station with your PIN.</p>
+      <button id="hostPinHoldBtn" class="block mt">👆 Hold to see your PIN</button>
+      <div class="big-number mt" id="hostPinValue" hidden>---</div>
+    </div>
   </section>
 
   <section class="panel" id="deckPanel">

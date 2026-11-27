@@ -38,6 +38,9 @@ let section = (params.get("section") || localStorage.getItem(SECTION_STORAGE_KEY
 // same tutorial/practice code — just skips everything that depends on a
 // live game (no section, no station:join, no socket-driven state).
 const STANDALONE = params.get("standalone") === "1";
+// Inside the host page's Station tab: the host page plays the house-wide
+// alarms and sirens itself, so this copy stays quiet for those.
+const EMBEDDED = params.get("embedded") === "1";
 // In standalone mode this page never sent station:join, but its socket is
 // still connected to whatever server it happens to be pointed at — so
 // without this guard, a real, unrelated game running on that server would
@@ -1866,7 +1869,7 @@ onGameEvent("progress:update", (payload) => {
 onGameEvent("sabotage:started", (payload) => {
   // Every screen in the house hears it: the Reactor klaxon until it's fixed,
   // or the power dying for Lights Out.
-  if (window.SFX && !(state.sabotage && state.sabotage.kind === payload.kind)) {
+  if (window.SFX && !EMBEDDED && !(state.sabotage && state.sabotage.kind === payload.kind)) {
     if (payload.kind === "critical") SFX.alarm(true); else SFX.lightsOut();
   }
   state.sabotage = payload;
@@ -1899,7 +1902,7 @@ function clearSabotage() {
   // else, a player logged in and mid-task must not get silently bounced
   // back to re-enter their PIN just because a sabotage somewhere else in
   // the house got fixed or timed out.
-  if (window.SFX && state.sabotage) { SFX.alarm(false); SFX.scan(false); if (state.phase !== "ended") SFX.powerUp(); }
+  if (window.SFX && !EMBEDDED && state.sabotage) { SFX.alarm(false); SFX.scan(false); if (state.phase !== "ended") SFX.powerUp(); }
   const wasShowingConsole = state.view === "sabotageConsole";
   const wasBlackedOut = !!(state.sabotage && state.sabotage.kind === "minor" && state.sabotage.section !== section);
   state.sabotage = null;
@@ -1915,7 +1918,7 @@ function clearSabotage() {
 onGameEvent("sabotage:resolved", clearSabotage);
 
 onGameEvent("meeting:started", (payload) => {
-  if (window.SFX) SFX.siren();
+  if (window.SFX && !EMBEDDED) SFX.siren();
   state.phase = "meeting";
   state.meeting = { calledBy: payload.calledBy, phase: payload.phase || "gather", deadline: payload.deadline };
   state.votedIds = new Set();
@@ -1957,7 +1960,7 @@ onGameEvent("meeting:ended", () => {
 });
 
 onGameEvent("game:ended", (payload) => {
-  if (window.SFX) { SFX.alarm(false); SFX.win(payload.winner === "crew"); }
+  if (window.SFX && !EMBEDDED) { SFX.alarm(false); SFX.win(payload.winner === "crew"); }
   state.phase = "ended";
   state.gameOver = payload;
   clearSabotage();
