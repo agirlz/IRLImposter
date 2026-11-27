@@ -137,12 +137,20 @@ function themeFor(name) {
   const pick = FALLBACK_PALETTE[hash % FALLBACK_PALETTE.length];
   return { color: pick.color, rgb: pick.rgb, icon: "📟" };
 }
+// Painted section badges (art/icons/); sections without one yet keep their
+// emoji. Returns HTML.
+const SECTION_ART = { Electrical: 1, Reactor: 1, Engineering: 1, Navigation: 1, Medbay: 1 };
+function sectionIcon(name, cls) {
+  return SECTION_ART[name]
+    ? `<img class="sec-icon ${cls || ""}" src="art/icons/section-${String(name).toLowerCase()}.webp" alt="">`
+    : `<span class="sec-icon ${cls || ""}">${themeFor(name).icon}</span>`;
+}
 function applyTheme(name) {
   const t = themeFor(name);
   document.body.style.setProperty("--section-color", t.color);
   document.body.style.setProperty("--section-rgb", t.rgb);
   document.body.classList.toggle("themed", !!name);
-  $("#idleBadge").textContent = t.icon;
+  $("#idleBadge").innerHTML = SECTION_ART[name] ? sectionIcon(name, "big") : t.icon;
 }
 
 // Everyone knows where the Kitchen is; nobody remembers where Engineering is.
@@ -159,7 +167,7 @@ function placeLabel(s) {
 function renderPlace(bigEl, smallEl, s) {
   const room = roomOf(s);
   bigEl.textContent = room || s || "";
-  smallEl.textContent = room ? `${themeFor(s).icon} ${s}` : "";
+  smallEl.innerHTML = room ? `${sectionIcon(s)} ${escapeHtml(s)}` : "";
 }
 
 // Round-start countdown: "Take this screen to KITCHEN", 5..1, then gone.
@@ -167,7 +175,7 @@ let placementTimer = null;
 function showPlacementCountdown() {
   const room = roomOf(section);
   $("#placementRoom").textContent = room || section;
-  $("#placementSub").textContent = room ? `${themeFor(section).icon} ${section}` : "";
+  $("#placementSub").innerHTML = room ? `${sectionIcon(section)} ${escapeHtml(section)}` : "";
   let n = 5;
   $("#placementCount").textContent = n;
   show($("#overlay-placement"));
@@ -307,7 +315,7 @@ function sectionWhy(s) {
 // Redraws the pop-up from the latest lobby info; safe to call while it's open.
 function renderRoomPicker() {
   const t = themeFor(section);
-  $("#setupSectionName").textContent = `${t.icon} ${section || "…"}`;
+  $("#setupSectionName").innerHTML = `${section ? sectionIcon(section) : ""} ${escapeHtml(section || "…")}`;
   $("#setupWhy").textContent = section ? sectionWhy(section) : "";
 
   // Section choice: only once both required sections are covered by screens,
@@ -323,7 +331,7 @@ function renderRoomPicker() {
     free.forEach((s) => {
       const b = document.createElement("button");
       b.className = "setup-chip";
-      b.textContent = `${themeFor(s).icon} ${s}`;
+      b.innerHTML = `${sectionIcon(s)} ${escapeHtml(s)}`;
       b.addEventListener("click", () => chooseSection(s));
       choices.appendChild(b);
     });
@@ -634,30 +642,10 @@ function submitLoginPin(pin) {
 // character): a green "officer" figure for Crewmate, a dark cloaked
 // silhouette with glowing eyes and a pointing hand for Imposter.
 // ---------------------------------------------------------------------------
-const CREW_BADGE_SVG = `<svg viewBox="0 0 200 200" width="100%" height="100%">
-  <circle cx="100" cy="100" r="92" fill="rgba(61,220,132,0.07)" stroke="#3ddc84" stroke-width="3" opacity="0.5"/>
-  <rect x="82" y="128" width="14" height="30" rx="5" fill="#123822" stroke="#3ddc84" stroke-width="3"/>
-  <rect x="104" y="128" width="14" height="30" rx="5" fill="#123822" stroke="#3ddc84" stroke-width="3"/>
-  <path d="M66 90 C66 68 82 56 100 56 C118 56 134 68 134 90 L134 118 C134 130 122 138 100 138 C78 138 66 130 66 118 Z" fill="#123822" stroke="#3ddc84" stroke-width="4"/>
-  <rect x="54" y="88" width="14" height="26" rx="6" fill="#123822" stroke="#3ddc84" stroke-width="3"/>
-  <rect x="132" y="88" width="14" height="26" rx="6" fill="#123822" stroke="#3ddc84" stroke-width="3"/>
-  <path d="M76 62 C76 46 86 34 100 34 C114 34 124 46 124 62 L124 76 C124 88 113 94 100 94 C87 94 76 88 76 76 Z" fill="#0d2517" stroke="#3ddc84" stroke-width="4"/>
-  <path d="M84 62 C84 52 91 46 100 46 C109 46 116 52 116 62 L116 70 C116 78 109 82 100 82 C91 82 84 78 84 70 Z" fill="rgba(61,220,132,0.35)" stroke="#3ddc84" stroke-width="2.5"/>
-  <path d="M91 30 L100 18 L109 30 Z" fill="#3ddc84"/>
-  <path d="M91 106 L98 113 L112 96" fill="none" stroke="#3ddc84" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>`;
-const IMPOSTOR_BADGE_SVG = `<svg viewBox="0 0 200 200" width="100%" height="100%">
-  <circle cx="100" cy="100" r="92" fill="rgba(255,82,82,0.07)" stroke="#ff5252" stroke-width="3" opacity="0.5"/>
-  <path d="M100 44 C124 44 138 62 138 86 C138 100 134 108 138 120 C150 130 156 148 152 166 L48 166 C44 148 50 130 62 120 C66 108 62 100 62 86 C62 62 76 44 100 44 Z" fill="#1c1418" stroke="#ff5252" stroke-width="4"/>
-  <ellipse cx="86" cy="88" rx="7" ry="9" fill="#ff5252" opacity="0.95"/>
-  <ellipse cx="114" cy="88" rx="7" ry="9" fill="#ff5252" opacity="0.95"/>
-  <ellipse cx="86" cy="88" rx="12" ry="14" fill="#ff5252" opacity="0.25"/>
-  <ellipse cx="114" cy="88" rx="12" ry="14" fill="#ff5252" opacity="0.25"/>
-  <path d="M62 128 C48 138 36 150 30 164" stroke="#1c1418" stroke-width="16" stroke-linecap="round"/>
-  <path d="M62 128 C48 138 36 150 30 164" stroke="#ff5252" stroke-width="3" stroke-linecap="round" fill="none"/>
-  <ellipse cx="26" cy="168" rx="11" ry="9" fill="#2a1c20" stroke="#ff5252" stroke-width="3"/>
-  <path d="M20 162 L14 154 M26 159 L23 149 M32 161 L32 150" stroke="#ff5252" stroke-width="3" stroke-linecap="round" fill="none"/>
-</svg>`;
+// Painted role badges (art/role/). Only ever shown on the private,
+// press-and-hold role screen.
+const CREW_BADGE_SVG = `<img class="role-art" src="art/role/badge-crew.webp" alt="Crewmate">`;
+const IMPOSTOR_BADGE_SVG = `<img class="role-art" src="art/role/badge-imposter.webp" alt="Imposter">`;
 // A role never shows unless someone's actively asking for it. Screens get
 // glanced at from across the room, so the default view is identical for crew
 // and Imposter, and seeing a role takes a deliberate press and hold.
@@ -941,7 +929,7 @@ function renderLobby() {
     tile.className = "lobby-section-tile";
     tile.style.setProperty("--tint", t.color);
     tile.style.setProperty("--tint-rgb", t.rgb);
-    tile.innerHTML = `<span class="lst-icon">${t.icon}</span><span class="lst-name">${escapeHtml(room || s)}${room ? `<small>${escapeHtml(s)}</small>` : ""}</span>`;
+    tile.innerHTML = `<span class="lst-icon">${sectionIcon(s)}</span><span class="lst-name">${escapeHtml(room || s)}${room ? `<small>${escapeHtml(s)}</small>` : ""}</span>`;
     grid.appendChild(tile);
   });
 }
@@ -960,7 +948,7 @@ $("#lobbyContinueBtn").addEventListener("click", () => {
 // so Back/Next/dots/Close all come from one shared bit of navigation logic
 // instead of being wired by hand per slide.
 // ---------------------------------------------------------------------------
-const TUTORIAL_ROLE_ART = ["<svg class=\"tc-icon\" viewBox=\"0 0 100 100\">\n            <circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"none\" stroke=\"#3ddc84\" stroke-width=\"3\" opacity=\"0.5\"/>\n            <rect x=\"40\" y=\"64\" width=\"7\" height=\"15\" rx=\"2.5\" fill=\"#123822\" stroke=\"#3ddc84\" stroke-width=\"2\"/>\n            <rect x=\"53\" y=\"64\" width=\"7\" height=\"15\" rx=\"2.5\" fill=\"#123822\" stroke=\"#3ddc84\" stroke-width=\"2\"/>\n            <path d=\"M33 45 C33 34 41 28 50 28 C59 28 67 34 67 45 L67 59 C67 65 61 69 50 69 C39 69 33 65 33 59 Z\" fill=\"#123822\" stroke=\"#3ddc84\" stroke-width=\"2.5\"/>\n            <path d=\"M38 31 C38 23 43 17 50 17 C57 17 62 23 62 31 L62 38 C62 44 56 47 50 47 C44 47 38 44 38 38 Z\" fill=\"#0d2517\" stroke=\"#3ddc84\" stroke-width=\"2.5\"/>\n            <path d=\"M42 31 C42 26 45 23 50 23 C55 23 58 26 58 31 L58 35 C58 39 55 41 50 41 C45 41 42 39 42 35 Z\" fill=\"rgba(61,220,132,0.35)\" stroke=\"#3ddc84\" stroke-width=\"1.5\"/>\n            <path d=\"M45 53 L49 57 L56 48\" fill=\"none\" stroke=\"#3ddc84\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>\n          </svg>", "<svg class=\"tc-icon\" viewBox=\"0 0 100 100\">\n            <circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"none\" stroke=\"#ff5252\" stroke-width=\"3\" opacity=\"0.5\"/>\n            <path d=\"M50 22 C62 22 69 31 69 43 C69 50 67 54 69 60 C75 65 78 74 76 83 L24 83 C22 74 25 65 31 60 C33 54 31 50 31 43 C31 31 38 22 50 22 Z\" fill=\"#1c1418\" stroke=\"#ff5252\" stroke-width=\"3\"/>\n            <ellipse cx=\"43\" cy=\"44\" rx=\"3.5\" ry=\"4.5\" fill=\"#ff5252\"/>\n            <ellipse cx=\"57\" cy=\"44\" rx=\"3.5\" ry=\"4.5\" fill=\"#ff5252\"/>\n            <path d=\"M31 62 C24 67 18 73 15 80\" stroke=\"#1c1418\" stroke-width=\"8\" stroke-linecap=\"round\"/>\n            <path d=\"M31 62 C24 67 18 73 15 80\" stroke=\"#ff5252\" stroke-width=\"1.5\" stroke-linecap=\"round\" fill=\"none\"/>\n            <ellipse cx=\"13\" cy=\"82\" rx=\"5.5\" ry=\"4.5\" fill=\"#2a1c20\" stroke=\"#ff5252\" stroke-width=\"1.5\"/>\n          </svg>"];
+const TUTORIAL_ROLE_ART = [`<img class="tc-icon" src="art/role/badge-crew.webp" alt="">`, `<img class="tc-icon" src="art/role/badge-imposter.webp" alt="">`];
 
 const TUTORIAL_SLIDES = [
   {
@@ -1336,7 +1324,7 @@ function renderDashboard() {
     const t = themeFor(s);
     const row = document.createElement("div");
     row.className = "chip-row";
-    row.innerHTML = `<span>${t.icon} ${escapeHtml(placeLabel(s))}</span><span class="hint" style="color:${n > 0 ? "var(--good)" : "var(--text-dim)"}">${n > 0 ? `● ${n} terminal${n > 1 ? "s" : ""}` : "no terminal yet"}</span>`;
+    row.innerHTML = `<span>${sectionIcon(s)} ${escapeHtml(placeLabel(s))}</span><span class="hint" style="color:${n > 0 ? "var(--good)" : "var(--text-dim)"}">${n > 0 ? `● ${n} terminal${n > 1 ? "s" : ""}` : "no terminal yet"}</span>`;
     row.style.borderLeft = `3px solid ${t.color}`;
     staffWrap.appendChild(row);
   });
@@ -1569,7 +1557,7 @@ $("#sabotageFab").addEventListener("click", () => {
     const tile = document.createElement("div");
     tile.className = "sabotage-tile " + meta.cls;
     tile.innerHTML = `
-      <div class="tile-icon">${meta.icon}</div>
+      <div class="tile-icon">${sectionIcon(k.section)}</div>
       <div class="tile-text">
         <div class="tile-name">${escapeHtml(k.label)}</div>
         <div class="tile-desc">${escapeHtml(placeLabel(k.section))} ${meta.desc}${k.needs > 1 ? ` — ${k.needs} needed` : ""}</div>

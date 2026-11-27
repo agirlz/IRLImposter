@@ -121,5 +121,16 @@ run(async () => {
   const otherInfo = await new Promise((res) => { other.once("station:info", res); other.emit("station:join", { section: "Navigation", terminalId: "different-device" }); });
   check("A different device still can't share that room", otherInfo.section !== "Navigation", `got ${otherInfo.section}`);
 
+  // ---- the same connection joins twice (online: two welcomes after a host
+  // reload). It must keep one section, not get counted in two.
+  const terminalsNow = () => new Promise((res) => { host.once("lobby:update", (p) => res(Object.values(p.sectionStaffing).reduce((a, b) => a + b, 0))); host.emit("host:join"); });
+  const twice = io(url, { reconnection: false }); await once(twice, "lobby:update");
+  const first = await new Promise((res) => { twice.once("station:info", res); twice.emit("station:join", { section: "Medbay", terminalId: "twice-device" }); });
+  const countOnce = await terminalsNow();
+  const again = await new Promise((res) => { twice.once("station:info", res); twice.emit("station:join", { section: first.section, terminalId: "twice-device" }); });
+  const countTwice = await terminalsNow();
+  check("Joining twice on one connection keeps one section", again.section === first.section, `${first.section} then ${again.section}`);
+  check("…and counts that terminal once", countTwice === countOnce, `${countOnce} terminals, then ${countTwice}`);
+
   return summary();
 }, async () => { if (browser) await browser.close(); srv.kill(); });

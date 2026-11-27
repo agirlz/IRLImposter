@@ -77,6 +77,10 @@ const SHIP_SPOTS = {
   Medbay: { x: 77, y: 54, sym: "✚", tone: "#9ff0cb" },
   Engineering: { x: 50, y: 84, sym: "⚙", tone: "#e8c28b" },
 };
+const SECTION_ART = { Electrical: 1, Reactor: 1, Engineering: 1, Navigation: 1, Medbay: 1 };
+function secIcon(name, sym) {
+  return SECTION_ART[name] ? `<img class="sec-icon" src="art/icons/section-${name.toLowerCase()}.webp" alt="">` : sym;
+}
 function renderDeck() {
   const markers = document.getElementById("shipMarkers"), cards = document.getElementById("roomCards");
   if (!markers || !cards) return;
@@ -91,14 +95,14 @@ function renderDeck() {
       const m = document.createElement("div");
       m.className = "ship-marker";
       m.style.cssText = `left:${spot.x}%;top:${spot.y}%;--tone:${spot.tone}`;
-      m.innerHTML = `${spot.sym} ${escapeHtml(name)}${n > 1 ? ` ×${n}` : ""}<small>${escapeHtml(room || "room not set")}</small>`;
+      m.innerHTML = `${secIcon(name, spot.sym)} ${escapeHtml(name)}${n > 1 ? ` ×${n}` : ""}<small>${escapeHtml(room || "room not set")}</small>`;
       markers.appendChild(m);
     }
     const c = document.createElement("div");
     c.className = "room-card" + (n > 0 ? " on" : "");
     c.style.setProperty("--tone", spot.tone);
     const required = FIXED_SECTIONS.includes(name) ? " · required" : "";
-    c.innerHTML = `<strong>${spot.sym} ${escapeHtml(name)}</strong><small>${n > 0 ? `${escapeHtml(room || "room not set")} · CONNECTED${n > 1 ? ` ×${n}` : ""}` : "NO TERMINAL"}${required}</small>`;
+    c.innerHTML = `<strong>${secIcon(name, spot.sym)} ${escapeHtml(name)}</strong><small>${n > 0 ? `${escapeHtml(room || "room not set")} · CONNECTED${n > 1 ? ` ×${n}` : ""}` : "NO TERMINAL"}${required}</small>`;
     cards.appendChild(c);
   });
   document.getElementById("deckCount").textContent = `${on} / ${rooms.length}`;

@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/png" href="favicon-48.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>IRL Imposter — Station</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
@@ -546,7 +548,7 @@
   </section>
 
   <section class="panel lights-out-panel" id="lightsOutPanel" hidden>
-    <div class="lo-icon">⚡</div>
+    <div class="lo-icon"><img src="art/alert/breaker.webp" alt=""></div>
     <h2 class="lo-title">Lights are out!</h2>
     <p class="lo-text">Head to <b id="lightsOutPlace">Electrical</b> to fix it.</p>
     <div class="countdown" id="lightsOutCountdown">--</div>
@@ -662,6 +664,7 @@
 
 <div class="overlay siren" id="overlay-redalert" hidden>
   <div class="panel">
+    <div class="beacon" aria-hidden="true"><div class="beacon-sweep"></div><img src="art/alert/beacon.webp" alt=""></div>
     <div class="eyebrow">🚨 Red Alert</div>
     <h2 id="redAlertCalledBy">—</h2>
     <div class="countdown" id="redAlertCountdown">--</div>

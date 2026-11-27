@@ -783,6 +783,15 @@ function attach(io, options) {
       socket.data.isStation = true;
       socket.data.terminalId = terminalId ? String(terminalId) : null;
       socket.data.room = cleanRoom(room);
+      // The same connection can join twice: online, a station that hears
+      // the host come back AND gets its "say hello again" says hello twice,
+      // and each welcome makes it join. Without this its own first entry
+      // made its section look taken, so it was handed a second section
+      // and counted in both.
+      if (socket.data.section) {
+        removeTerminal(socket.data.section, socket.id);
+        socket.data.section = null;
+      }
       dropOldConnections(socket);
       section = String(section || "").trim();
       const rememberedIsValid = !!section && game.sections.includes(section);

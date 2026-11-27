@@ -55,10 +55,10 @@
       if (frame < 5) setTimeout(next, HOLDS[frame]);
     }
   }
-  // No dedicated art for this one yet: the restored ship, gone dark and red.
+  // The Imposter in the captain's chair, the bridge gone red.
   function overrun() {
-    return '<div class="end-scene end-overrun" role="img" aria-label="The ship taken over by the Imposter">' +
-      img("ship", "end-ship") + '<div class="end-red"></div></div>';
+    return '<div class="end-scene end-overrun" role="img" aria-label="The Imposter in command of the bridge">' +
+      img("overrun", "end-bridge") + '<div class="end-red"></div></div>';
   }
 
   function render(el, data) {

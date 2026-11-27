@@ -125,3 +125,5 @@
 .painted .crew-card button{ min-height: 34px !important; font-size: 11px !important; padding: 0 4px 2px !important; border-width: 9px 10px !important; }
 @keyframes shipArrive{ from{ opacity: 0; filter: brightness(1.7); } to{ opacity: 1; filter: brightness(1); } }
 @media (prefers-reduced-motion: reduce){ .painted .ship-marker, .painted .crew-card{ animation: none; } }
+
+.painted .sec-icon{ display: inline-block; height: 1.4em; width: auto; vertical-align: -0.4em; }
