@@ -157,6 +157,24 @@ function renderPlace(bigEl, smallEl, s) {
   smallEl.textContent = room ? `${themeFor(s).icon} ${s}` : "";
 }
 
+// Round-start countdown: "Take this screen to KITCHEN", 5..1, then gone.
+let placementTimer = null;
+function showPlacementCountdown() {
+  const room = roomOf(section);
+  $("#placementRoom").textContent = room || section;
+  $("#placementSub").textContent = room ? `${themeFor(section).icon} ${section}` : "";
+  let n = 5;
+  $("#placementCount").textContent = n;
+  show($("#overlay-placement"));
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+  clearInterval(placementTimer);
+  placementTimer = setInterval(() => {
+    n--;
+    if (n <= 0) { clearInterval(placementTimer); hide($("#overlay-placement")); return; }
+    $("#placementCount").textContent = n;
+  }, 1000);
+}
+
 // Identifies this terminal across reconnects, so the server can tell "my own
 // connection that hasn't timed out yet" from "another terminal has this room."
 // sessionStorage, not localStorage: it survives a reload, but two tabs in one
@@ -678,7 +696,9 @@ function renderLoggedIn() {
     hide($("#loggedInNextOrder"));
     if ($("#stationFrame").dataset.instanceId !== outcome.task.instanceId) {
       $("#stationFrame").dataset.instanceId = outcome.task.instanceId;
-      $("#stationFrame").src = "tasks/" + outcome.task.file + "?id=" + encodeURIComponent(outcome.task.instanceId);
+      // The task's own room plaque names this terminal's real room.
+      $("#stationFrame").src = "tasks/" + outcome.task.file + "?id=" + encodeURIComponent(outcome.task.instanceId) +
+        "&room=" + encodeURIComponent(roomOf(section) || section || "");
     }
   } else {
     hide($("#stationFrame"));
@@ -1130,7 +1150,7 @@ function openPracticeTask(g) {
   $("#practiceTaskTitle").textContent = g.name;
   hide($("#practiceTaskDone"));
   show($("#practiceTaskFrameWrap"));
-  $("#practiceTaskFrame").src = "tasks/" + g.file;
+  $("#practiceTaskFrame").src = "tasks/" + g.file + (roomOf(section) ? "?room=" + encodeURIComponent(roomOf(section)) : "");
   show($("#overlay-practiceTask"));
 }
 function practiceTaskComplete() {
@@ -1717,6 +1737,13 @@ function renderGameOver() {
 // Socket wiring
 // ---------------------------------------------------------------------------
 onGameEvent("lobby:update", (payload) => {
+  // Lobby -> active means the host just started the round: every terminal
+  // shows where it belongs for 5 seconds, so whoever set it up carries it
+  // there. Only after this terminal has seen the lobby, so a reload in the
+  // middle of a round doesn't replay it.
+  if (payload.phase === "lobby") state._sawLobby = true;
+  const roundJustStarted = state._sawLobby && state.phase !== "active" && payload.phase === "active";
+  if (roundJustStarted) state._sawLobby = false;
   state.phase = payload.phase;
   state.players = payload.players;
   if (payload.sections) state.sections = payload.sections;
@@ -1724,6 +1751,7 @@ onGameEvent("lobby:update", (payload) => {
   if (payload.sectionRooms) state.sectionRooms = payload.sectionRooms;
   if (payload.roundSections) state.roundSections = payload.roundSections;
   maybeRefreshDashboard();
+  if (roundJustStarted && section) showPlacementCountdown();
   if (!section) { render(); return; } // still picking a section — nothing else to update yet
   if (payload.phase !== "active") {
     state.currentPlayerId = null;

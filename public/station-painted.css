@@ -246,3 +246,12 @@
   .ps #roomCustomBtn, .ps #roomSkipBtn{ min-height: 40px !important; border-width: 11px 13px !important; }
   .ps #roomSkipBtn{ margin-top: 6px; }
 }
+
+/* Round-start placement countdown */
+.ps .placement-panel{ text-align: center; }
+.ps .placement-panel h2{ margin: 2px 0 6px; }
+.ps .placement-room{ margin: 4px auto 0; padding: 6px 12px 8px; color: var(--cream); text-shadow: 0 3px 0 rgba(6,24,20,0.6);
+  border-style: solid; border-width: 16px 24px; border-image: url(art/valve/03-title-plate.webp) 60 80 fill / 16px 24px stretch;
+  font: 400 clamp(30px, 10vw, 46px)/1.05 var(--display); letter-spacing: 0.04em; text-transform: uppercase; }
+.ps .placement-panel .section-sub{ margin-top: -8px !important; }
+.ps #placementCount{ display: inline-block; min-width: 110px; font-size: 64px !important; margin: 6px auto 4px; }
