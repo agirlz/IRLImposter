@@ -457,6 +457,7 @@
   }
 </style>
 <link rel="stylesheet" href="station-painted.css">
+<link rel="stylesheet" href="ending.css">
 </head>
 <body>
 <button id="dashboardBtn" class="corner-btn">📋 Dashboard</button>
@@ -600,9 +601,10 @@
 
   <section class="panel" id="gameOverPanel" hidden>
     <h2 id="gameOverTitle">Game Over</h2>
-    <p class="hint" id="gameOverReason"></p>
+    <div id="gameOverScene"></div>
+    <p class="hint center" id="gameOverReason"></p>
     <ul class="player-list" id="gameOverReveal"></ul>
-    <p class="hint center mt">Ask the host to reset for a new round.</p>
+    <p class="hint center mt">Waiting for the host to start a new round.</p>
   </section>
 </div>
 
@@ -621,15 +623,19 @@
 </div>
 
 <div class="overlay" id="overlay-room" hidden>
-  <div class="panel">
-    <h2>Where is this screen?</h2>
-    <p class="hint">Tap the room it's in. It'll remember for next time.</p>
+  <div class="panel setup-panel">
+    <div class="setup-label">This screen is</div>
+    <div class="setup-section" id="setupSectionName">—</div>
+    <div class="setup-why" id="setupWhy"></div>
+    <div class="setup-choices" id="setupSectionChoices" hidden></div>
+    <h2 class="setup-ask">Which room is it in?</h2>
     <div class="room-grid" id="roomGrid"></div>
-    <div class="room-custom">
-      <input type="text" id="roomCustomInput" maxlength="24" placeholder="Another room…" autocomplete="off" aria-label="Another room">
-      <button id="roomCustomBtn">Save</button>
+    <div class="room-custom" id="roomCustomRow" hidden>
+      <input type="text" id="roomCustomInput" maxlength="24" placeholder="Type the room" autocomplete="off" aria-label="Room name">
+      <button id="roomCustomBtn" class="primary">Save</button>
     </div>
-    <button id="roomSkipBtn" class="block mt">Skip for now</button>
+    <div class="idle-error" id="setupError"></div>
+    <button id="roomSkipBtn" class="setup-skip">Skip for now</button>
   </div>
 </div>
 
@@ -795,6 +801,7 @@
 <script src="config.js"></script>
 <script src="transport.js"></script>
 <script src="client-common.js"></script>
+<script src="ending.js"></script>
 <script src="station.js"></script>
 </body>
 </html>

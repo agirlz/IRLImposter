@@ -21,6 +21,9 @@ const PIN_LENGTH = 3;
 const params = new URLSearchParams(location.search);
 const SECTION_STORAGE_KEY = "amongusIRL_section";
 const ROOM_STORAGE_KEY = "amongusIRL_room";
+// Set when someone picked this screen's section by hand at setup, so a
+// reload keeps it instead of being moved to a higher-priority free one.
+const SECTION_CHOSEN_KEY = "irl-section-chosen";
 // The real room this device sits in ("Kitchen"). Belongs to the device, not
 // the section: it's picked once and stays put even if the device is handed a
 // different section on another night.
@@ -215,7 +218,7 @@ if (STANDALONE) {
   // server on connect, so whatever's held here could be out of date.
   socket.on("connect", () => {
     if (state.sabotage) clearSabotage();
-    socket.emit("station:join", { section, terminalId, room: myRoom, pinned: params.has("section") });
+    socket.emit("station:join", { section, terminalId, room: myRoom, pinned: params.has("section") || localStorage.getItem(SECTION_CHOSEN_KEY) === "1" });
   });
 }
 
@@ -258,6 +261,7 @@ if (socket.needsRoom && !STANDALONE) askForRoomCode();
 // station:reassignSection in server.js).
 $("#changeSectionBtn").addEventListener("click", () => {
   $("#changeSectionBtn").disabled = true;
+  localStorage.removeItem(SECTION_CHOSEN_KEY);
   socket.emit("station:reassignSection", {}, (res) => {
     $("#changeSectionBtn").disabled = false;
     if (res && res.ok) {
@@ -268,11 +272,14 @@ $("#changeSectionBtn").addEventListener("click", () => {
 });
 
 // ---------------------------------------------------------------------------
-// Room picker — "Where is this screen?" Pops up by itself the first time a
-// terminal starts, one tap per device and then it's remembered, so setting up
-// the house takes no longer than walking the devices to their rooms.
+// Setting up a screen — one pop-up, the first time a terminal starts: it says
+// which section this screen got (Electrical and Reactor always come first,
+// since that's where the sabotages get fixed) and asks which room it's in.
+// Eight common rooms, or "Other" to type one. A room another screen already
+// claimed is grayed out and can't be picked. Once Electrical and Reactor
+// both have a screen, later screens may also pick a different free section.
 // ---------------------------------------------------------------------------
-const ROOM_CHOICES = ["Kitchen", "Living Room", "Dining Room", "Bedroom", "Bathroom", "Office", "Garage", "Basement", "Hallway", "Laundry Room"];
+const ROOM_CHOICES = ["Kitchen", "Living Room", "Bedroom", "Bathroom", "Dining Room", "Office", "Garage", "Basement"];
 let roomPromptDismissed = false;
 
 function setRoom(name) {
@@ -284,19 +291,92 @@ function setRoom(name) {
   render();
 }
 
-function openRoomPicker() {
-  const taken = Object.entries(state.sectionRooms || {}).filter(([s]) => s !== section).map(([, r]) => r);
+function mandatorySections() {
+  return [state.electricalSection || "Electrical", state.reactorSection || "Reactor"];
+}
+function sectionWhy(s) {
+  if (s === (state.electricalSection || "Electrical")) return "Needed every game: Lights Out gets fixed here.";
+  if (s === (state.reactorSection || "Reactor")) return "Needed every game: Reactor Meltdown gets fixed here.";
+  return "Players come here to do tasks.";
+}
+
+// Redraws the pop-up from the latest lobby info; safe to call while it's open.
+function renderRoomPicker() {
+  const t = themeFor(section);
+  $("#setupSectionName").textContent = `${t.icon} ${section || "…"}`;
+  $("#setupWhy").textContent = section ? sectionWhy(section) : "";
+
+  // Section choice: only once both required sections are covered by screens,
+  // and never for the only screen holding a required one.
+  const staffing = state.lastStaffing || {};
+  const required = mandatorySections();
+  const requiredCovered = required.every((s) => (staffing[s] || 0) > 0);
+  const holdsRequired = required.includes(section) && (staffing[section] || 0) <= 1;
+  const free = (state.sections || []).filter((s) => s !== section && !required.includes(s) && !(staffing[s] > 0));
+  const choices = $("#setupSectionChoices");
+  if (state.phase === "lobby" && requiredCovered && !holdsRequired && free.length) {
+    choices.innerHTML = '<div class="setup-choices-label">Or make it:</div>';
+    free.forEach((s) => {
+      const b = document.createElement("button");
+      b.className = "setup-chip";
+      b.textContent = `${themeFor(s).icon} ${s}`;
+      b.addEventListener("click", () => chooseSection(s));
+      choices.appendChild(b);
+    });
+    show(choices);
+  } else {
+    hide(choices);
+  }
+
+  // Rooms: taken ones (by another screen) are grayed out and locked.
+  const taken = Object.entries(state.sectionRooms || {}).filter(([s]) => s !== section).map(([, r]) => (r || "").toLowerCase());
   const grid = $("#roomGrid");
   grid.innerHTML = "";
   ROOM_CHOICES.forEach((name) => {
     const b = document.createElement("button");
-    b.className = "name-btn" + (taken.includes(name) ? " dim" : "");
+    const isTaken = taken.includes(name.toLowerCase());
+    b.className = "name-btn" + (isTaken ? " taken" : "") + (name === myRoom ? " current" : "");
     b.textContent = name;
-    b.addEventListener("click", () => setRoom(name));
+    if (isTaken) {
+      b.disabled = true;
+      b.setAttribute("aria-label", `${name}, taken by another screen`);
+      b.insertAdjacentHTML("beforeend", '<small>taken</small>');
+    } else {
+      b.addEventListener("click", () => setRoom(name));
+    }
     grid.appendChild(b);
   });
+  if ($("#roomCustomRow").hidden) {
+    const other = document.createElement("button");
+    other.className = "name-btn other";
+    other.id = "roomOtherBtn";
+    other.textContent = "Other…";
+    other.addEventListener("click", () => {
+      show($("#roomCustomRow"));
+      other.remove();
+      $("#roomCustomInput").focus();
+    });
+    grid.appendChild(other);
+  }
+}
+
+function openRoomPicker() {
   $("#roomCustomInput").value = "";
+  $("#setupError").textContent = "";
+  hide($("#roomCustomRow"));
+  renderRoomPicker();
   show($("#overlay-room"));
+}
+
+function chooseSection(s) {
+  $("#setupError").textContent = "";
+  socket.emit("station:chooseSection", { section: s }, (res) => {
+    if (!res || !res.ok) { $("#setupError").textContent = (res && res.message) || "Couldn't switch."; return; }
+    localStorage.setItem(SECTION_CHOSEN_KEY, "1");
+    applySection(res.section);
+    renderRoomPicker();
+    render();
+  });
 }
 
 function maybePromptForRoom() {
@@ -305,7 +385,10 @@ function maybePromptForRoom() {
 
 function saveCustomRoom() {
   const name = $("#roomCustomInput").value.trim();
-  if (name) setRoom(name);
+  if (!name) return;
+  const taken = Object.entries(state.sectionRooms || {}).filter(([s]) => s !== section).map(([, r]) => (r || "").toLowerCase());
+  if (taken.includes(name.toLowerCase())) { $("#setupError").textContent = "Another screen already has that room."; return; }
+  setRoom(name);
 }
 $("#roomBtn").addEventListener("click", openRoomPicker);
 $("#roomCustomBtn").addEventListener("click", saveCustomRoom);
@@ -1720,15 +1803,23 @@ function castVote(target) {
 // ---------------------------------------------------------------------------
 // Game over
 // ---------------------------------------------------------------------------
+let renderedEnding = null;
 function renderGameOver() {
   if (!state.gameOver) return;
   $("#gameOverTitle").textContent = state.gameOver.winner === "crew" ? "Crew Wins" : "Imposter Wins";
+  $("#gameOverTitle").className = state.gameOver.winner === "crew" ? "end-title crew" : "end-title impostor";
+  // Draw the scene once per result, so its animation isn't restarted every
+  // time something else on the screen refreshes.
+  if (renderedEnding !== state.gameOver && window.Ending) {
+    renderedEnding = state.gameOver;
+    Ending.render($("#gameOverScene"), state.gameOver);
+  }
   $("#gameOverReason").textContent = state.gameOver.reason || "";
   const list = $("#gameOverReveal");
   list.innerHTML = "";
   (state.gameOver.reveal || []).forEach((p) => {
     const li = document.createElement("li");
-    li.innerHTML = `<span>${escapeHtml(p.name)}</span><span class="pill">${escapeHtml(p.role)}</span>`;
+    li.innerHTML = `<span>${escapeHtml(p.name)}</span><span class="pill">${p.role === "impostor" ? "Imposter" : "Crewmate"}</span>`;
     list.appendChild(li);
   });
 }
@@ -1750,6 +1841,9 @@ onGameEvent("lobby:update", (payload) => {
   if (payload.sectionStaffing) state.lastStaffing = payload.sectionStaffing;
   if (payload.sectionRooms) state.sectionRooms = payload.sectionRooms;
   if (payload.roundSections) state.roundSections = payload.roundSections;
+  if (payload.electricalSection) state.electricalSection = payload.electricalSection;
+  if (payload.reactorSection) state.reactorSection = payload.reactorSection;
+  if (!$("#overlay-room").hidden) renderRoomPicker();
   maybeRefreshDashboard();
   if (roundJustStarted && section) showPlacementCountdown();
   if (!section) { render(); return; } // still picking a section — nothing else to update yet

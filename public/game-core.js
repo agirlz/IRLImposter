@@ -48,7 +48,9 @@ function attach(io, options) {
   // The same main ship sections always come first. Terminals fill them in this
   // order, and a smaller group only plays the top of the list. Custom sections
   // come after all of these, in the order the host added them.
-  const SECTION_PRIORITY = ["Electrical", "Engineering", "Reactor", "Navigation", "Medbay", "Communications"];
+  // Electrical and Reactor first: they're where the two sabotages get fixed,
+  // so even a two-screen game has both.
+  const SECTION_PRIORITY = ["Electrical", "Reactor", "Engineering", "Navigation", "Medbay", "Communications"];
 
   function sectionRank(section) {
     const i = SECTION_PRIORITY.indexOf(section);
@@ -315,7 +317,7 @@ function attach(io, options) {
   // Auto-assignment: a terminal never asks a human to pick a section. Terminals
   // fill SECTION_PRIORITY in order, so with only a handful of devices on hand
   // you always know exactly which sections get covered first (and both sabotage
-  // locations are guaranteed among the earliest three, not left to chance).
+  // locations are the first two filled, not left to chance).
   // Once every section already has at least one terminal, a
   // further device goes to whichever section currently has the *fewest* —
   // spreading extras out instead of always piling onto the same one.
@@ -374,10 +376,10 @@ function attach(io, options) {
     const imp = livingImposters();
 
     if (imp.length === 0) {
-      return endGame("crew", "The Imposter was voted out.");
+      return endGame("crew", "The Imposter was voted out.", "ejected");
     }
     if (imp.length >= crew.length) {
-      return endGame("impostor", "The Imposter equaled the crew.");
+      return endGame("impostor", "The Imposter equaled the crew.", "parity");
     }
     const totalCrewTasks = [...game.players.values()]
       .filter((p) => p.role !== "impostor")
@@ -386,18 +388,20 @@ function attach(io, options) {
       .filter((p) => p.role !== "impostor")
       .reduce((n, p) => n + p.tasks.filter((t) => t.done).length, 0);
     if (totalCrewTasks > 0 && doneCrewTasks >= totalCrewTasks) {
-      return endGame("crew", "All tasks completed.");
+      return endGame("crew", "All tasks completed.", "tasks");
     }
   }
 
-  function endGame(winner, reason) {
+  // cause picks the ending scene: "tasks" | "ejected" | "parity" | "meltdown".
+  function endGame(winner, reason, cause) {
     game.phase = "ended";
     game.winner = winner;
     game.reason = reason;
+    game.cause = cause || null;
     game.sabotage = null;
     game.meeting = null;
     const reveal = [...game.players.values()].map((p) => ({ id: p.id, name: p.name, role: p.role }));
-    io.emit("game:ended", { winner, reason, reveal });
+    io.emit("game:ended", { winner, reason, cause: game.cause, reveal });
     broadcastLobby();
   }
 
@@ -455,7 +459,7 @@ function attach(io, options) {
       const wasCritical = game.sabotage.kind === "critical";
       game.sabotage = null;
       if (wasCritical) {
-        endGame("impostor", "The reactor melted down.");
+        endGame("impostor", "The reactor melted down.", "meltdown");
       } else {
         io.emit("sabotage:resolved", { expired: true });
       }
@@ -806,6 +810,33 @@ function attach(io, options) {
       }
       broadcastLobby();
       const payload = { section: next, taskType: next && game.sectionTaskMap ? game.sectionTaskMap[next] : null };
+      socket.emit("station:info", payload);
+      if (ack) ack({ ok: true, ...payload });
+    });
+
+    // Setting up a terminal: once Electrical and Reactor each have a screen,
+    // the next screens may pick which other section they are. Lobby only,
+    // only a section no other screen has, and never one that would leave
+    // Electrical or Reactor without a screen.
+    socket.on("station:chooseSection", ({ section: wanted } = {}, ack) => {
+      const fail = (message) => { if (ack) ack({ ok: false, message }); };
+      if (game.phase !== "lobby") return fail("The round has already started.");
+      wanted = String(wanted || "").trim();
+      if (!game.sections.includes(wanted)) return fail("That section isn't in tonight's game.");
+      const there = sectionTerminals.get(wanted) || new Set();
+      if (there.size > 0 && !there.has(socket.id)) return fail("Another screen already has that section.");
+      const prev = socket.data.section;
+      const mandatory = [game.electricalSection, game.reactorSection].filter(Boolean);
+      if (prev && prev !== wanted && mandatory.includes(prev) && (sectionTerminals.get(prev) || new Set()).size <= 1) {
+        return fail(`${prev} needs this screen.`);
+      }
+      if (prev && prev !== wanted) removeTerminal(prev, socket.id);
+      socket.data.section = wanted;
+      socket.data.isStation = true;
+      addTerminal(wanted, socket.id);
+      recordRoom(socket);
+      broadcastLobby();
+      const payload = { section: wanted, taskType: game.sectionTaskMap ? game.sectionTaskMap[wanted] : null };
       socket.emit("station:info", payload);
       if (ack) ack({ ok: true, ...payload });
     });

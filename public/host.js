@@ -326,14 +326,15 @@ socket.on("meeting:phase", (payload) => {
 });
 socket.on("meeting:ended", () => hide($("#meetingPanel")));
 
-socket.on("game:ended", ({ winner, reason, reveal }) => {
+socket.on("game:ended", ({ winner, reason, cause, reveal }) => {
   $("#gameoverTitle").textContent = winner === "crew" ? "Crew Wins" : "Imposter Wins";
+  if (window.Ending) Ending.render($("#gameoverScene"), { winner, cause });
   $("#gameoverReason").textContent = reason || "";
   const list = $("#gameoverReveal");
   list.innerHTML = "";
   reveal.forEach((p) => {
     const li = document.createElement("li");
-    li.innerHTML = `<span>${escapeHtml(p.name)}</span><span class="pill">${p.role}</span>`;
+    li.innerHTML = `<span>${escapeHtml(p.name)}</span><span class="pill">${p.role === "impostor" ? "Imposter" : "Crewmate"}</span>`;
     list.appendChild(li);
   });
   show($("#gameoverPanel"));

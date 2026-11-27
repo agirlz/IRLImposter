@@ -40,7 +40,7 @@ run(async () => {
   await sleep(200);
   const secs = [];
   for (const p of [a, b, c, d, e]) secs.push(await p.evaluate(() => section));
-  check("Terminals fill the priority order", secs.join() === "Electrical,Engineering,Reactor,Navigation,Medbay", secs.join());
+  check("Terminals fill the priority order", secs.join() === "Electrical,Reactor,Engineering,Navigation,Medbay", secs.join());
   check("Header shows the real room with the section under it",
     (await a.textContent("#sectionName")) === "Kitchen" && (await a.textContent("#sectionSub")).includes("Electrical"));
 
@@ -52,10 +52,10 @@ run(async () => {
   for (const n of ["Ann", "Bob", "Cat"]) await reg(n);
   check("PINs are 3 digits and unique", players.every((p) => /^\d{3}$/.test(p.pin)) && new Set(players.map((p) => p.pin)).size === 3);
   let lobby = await lobbyNow();
-  check("3 players use the top 3 sections", lobby.roundSections.join() === "Electrical,Engineering,Reactor", lobby.roundSections.join());
+  check("3 players use the top 3 sections", lobby.roundSections.join() === "Electrical,Reactor,Engineering", lobby.roundSections.join());
   await reg("Dan"); await reg("Eve");
   lobby = await lobbyNow();
-  check("5 players add the next section", lobby.roundSections.join() === "Electrical,Engineering,Reactor,Navigation", lobby.roundSections.join());
+  check("5 players add the next section", lobby.roundSections.join() === "Electrical,Reactor,Engineering,Navigation", lobby.roundSections.join());
   await reg("Fay"); await reg("Gus");
   lobby = await lobbyNow();
   check("7 players use all 5 staffed sections", lobby.roundSections.length === 5, lobby.roundSections.join());
@@ -79,8 +79,8 @@ run(async () => {
     await sleep(100);
   };
 
-  const pagesBySection = { Electrical: a, Engineering: b, Reactor: c, Navigation: d, Medbay: e };
-  const roomFor = { Electrical: "Kitchen", Engineering: "Garage", Reactor: "Bedroom", Navigation: "Office", Medbay: "Bathroom" };
+  const pagesBySection = { Electrical: a, Reactor: b, Engineering: c, Navigation: d, Medbay: e };
+  const roomFor = { Electrical: "Kitchen", Reactor: "Garage", Engineering: "Bedroom", Navigation: "Office", Medbay: "Bathroom" };
   // Look roles up from players[1..] first so players[0] keeps a real first login later.
   let impostor = null;
   for (const p of players) {

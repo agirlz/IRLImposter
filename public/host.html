@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="retro.css">
 <link rel="stylesheet" href="painted.css">
+<link rel="stylesheet" href="ending.css">
 <style>
   .painted .hull{ max-width: 560px; }
   select{
@@ -112,6 +113,7 @@
 
   <section class="panel" id="gameoverPanel" hidden>
     <h2 id="gameoverTitle">Game Over</h2>
+    <div id="gameoverScene"></div>
     <p class="hint" id="gameoverReason"></p>
     <ul class="player-list" id="gameoverReveal"></ul>
     <button id="resetBtn" class="block mt">Reset for a new round</button>
@@ -124,6 +126,7 @@
 <script src="game-core.js"></script>
 <script src="online-host.js"></script>
 <script src="client-common.js"></script>
+<script src="ending.js"></script>
 <script src="host.js"></script>
 </body>
 </html>

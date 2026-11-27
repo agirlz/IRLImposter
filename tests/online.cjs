@@ -57,7 +57,7 @@ run(async () => {
   await sleep(800);
   const secs = [];
   for (const p of [a, b, c]) secs.push(await p.evaluate(() => section));
-  check("Stations join by link and by typed code, in priority order", secs.join() === "Electrical,Engineering,Reactor", secs.join());
+  check("Stations join by link and by typed code, in priority order", secs.join() === "Electrical,Reactor,Engineering", secs.join());
   check("Station shows the room in its build stamp", (await c.textContent("#buildStamp")).includes(room));
   let lobby = await hostLobby();
   check("Host sees all three terminals and their rooms", Object.keys(lobby.sectionStaffing).length === 3 && lobby.sectionRooms.Electrical === "Kitchen", JSON.stringify(lobby.sectionRooms));
@@ -106,7 +106,7 @@ run(async () => {
     await pg.waitForSelector("#loggedInPanel:not([hidden])");
   }
   await sleep(500);
-  const roomName = { Electrical: "Kitchen", Engineering: "Garage", Reactor: "Bedroom" }[imp.tasks[0].section];
+  const roomName = { Electrical: "Kitchen", Reactor: "Garage", Engineering: "Bedroom" }[imp.tasks[0].section];
   check("Next assignment names the real room online", (await pg.textContent("#loggedInNextSection")) === roomName, await pg.textContent("#loggedInNextSection"));
   await pg.click("#logoutBtn");
 
@@ -138,7 +138,7 @@ run(async () => {
   await c.waitForFunction(() => socket.connected === true, null, { timeout: 15000 });
   await sleep(1500);
   lobby = await hostLobby();
-  check("Reconnected station keeps its section", (await c.evaluate(() => section)) === "Reactor" && lobby.sectionStaffing.Reactor === 1, JSON.stringify(lobby.sectionStaffing));
+  check("Reconnected station keeps its section", (await c.evaluate(() => section)) === "Engineering" && lobby.sectionStaffing.Engineering === 1, JSON.stringify(lobby.sectionStaffing));
   const reactorTasker = crew.find((p) => p.tasks.some((t) => !t.done)) || crew[0];
   const req = await c.evaluate(([id]) => new Promise((res) => socket.emit("station:requestTask", { playerId: id }, res)), [reactorTasker.id]);
   check("Reconnected station still hands out tasks", req && req.ok === true, JSON.stringify(req).slice(0, 80));

@@ -1,0 +1,55 @@
+/* End-of-round scenes (ending.js). Square scene, everything placed in
+   percentages so it scales with the panel. Reduced motion shows the final
+   pose straight away. */
+.end-wrap{ display: flex; flex-direction: column; align-items: stretch; gap: 8px; margin: 6px 0 10px; }
+.end-plate, .end-status{ text-align: center; font: 400 16px 'Lilita One', 'Arial Rounded MT Bold', sans-serif; letter-spacing: 0.08em; text-transform: uppercase; }
+.end-plate{ padding: 2px 8px 4px; color: #f6e7bc; border-style: solid; border-width: 10px 16px;
+  border-image: url(art/valve/04-room-plaque.webp) 46 70 fill / 10px 16px stretch; color: #183634; }
+.end-status{ padding: 2px 8px; border-style: solid; border-width: 14px 18px; border-image: url(art/valve/12-crt-display.webp) 70 90 fill / 14px 18px stretch;
+  color: #a9ffc4; text-shadow: 0 0 10px rgba(56,216,124,0.85); }
+.end-wrap.bad .end-status{ color: #ffb08a; text-shadow: 0 0 10px rgba(255,110,60,0.85); }
+
+.end-scene{ position: relative; isolation: isolate; width: min(100%, 52vh); aspect-ratio: 1; margin: 0 auto; overflow: hidden;
+  border-radius: 20px; border: 5px solid #705c40; background: #06231b; box-shadow: inset 0 0 24px #000, 0 4px 10px rgba(0,0,0,0.3); }
+.end-scene img{ position: absolute; display: block; object-fit: contain; pointer-events: none; user-select: none; }
+
+/* Crew wins on tasks: the ship with its four systems coming back online. */
+.end-systems{ background: repeating-linear-gradient(0deg, transparent 0 24px, #66ff9910 25px), repeating-linear-gradient(90deg, #082c21 0 24px, #66ff9915 25px); }
+.end-conn{ position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: #9affb7; stroke-width: 5; filter: drop-shadow(0 0 5px #6f9);
+  stroke-dasharray: 520; stroke-dashoffset: 520; animation: endDraw 1.6s 0.3s ease-out forwards; }
+.end-ship{ width: 53%; height: 86%; left: 23.5%; top: 7%; }
+.end-sys{ position: absolute; width: 27%; aspect-ratio: 1; opacity: 0; animation: endOn 0.5s calc(0.6s + var(--i) * 0.45s) ease-out forwards; }
+.end-sys .fr{ inset: 0; width: 100%; height: 100%; }
+.end-sys .ic{ inset: 23%; width: 54%; height: 54%; }
+.end-sys b{ position: absolute; right: 8%; bottom: 8%; width: 1.25em; height: 1.25em; border-radius: 50%; background: #aaffc3; color: #125634;
+  font: 900 clamp(11px, 3.4vw, 18px)/1.25 system-ui, sans-serif; text-align: center; }
+.end-sys.repair{ left: 2%; top: 13%; } .end-sys.power{ right: 2%; top: 13%; }
+.end-sys.comms{ left: 2%; bottom: 13%; } .end-sys.shield{ right: 2%; bottom: 13%; }
+@keyframes endDraw{ to{ stroke-dashoffset: 0; } }
+@keyframes endOn{ from{ opacity: 0; transform: scale(0.8); } to{ opacity: 1; transform: scale(1); } }
+
+/* Crew wins by ejecting the Imposter: a slow drift away from the planet. */
+.end-space{ background: #07111a; border-radius: 22%; }
+.end-stars{ position: absolute; inset: 0; background-image: radial-gradient(1px 1px at 18% 21%, #fff 90%, transparent), radial-gradient(1px 1px at 72% 35%, #b9ebff 90%, transparent), radial-gradient(1px 1px at 41% 79%, #fff 90%, transparent);
+  background-size: 73px 91px, 101px 83px, 127px 113px; }
+.end-planet{ position: absolute; width: 140%; height: 90%; top: 83%; left: -55%; border-radius: 50%; transform: rotate(28deg);
+  background: radial-gradient(ellipse at 60% 0%, #d5f8ff, #4798ae 13%, #1d536e 30%, #122534 60%); box-shadow: 0 -3px 8px #aaf3ff80; }
+.end-astro{ width: 33%; height: 40%; left: 26%; top: 38%; animation: endDrift 18s linear both; }
+@keyframes endDrift{ from{ transform: translate(-16%, 20%) rotate(-12deg) scale(1); } to{ transform: translate(110%, -75%) rotate(42deg) scale(0.35); } }
+
+/* Imposter wins by meltdown: the painted core cracks frame by frame. */
+.end-reactor{ background: #201715; border-radius: 50%; border-color: #5a2a1c; }
+.end-core{ inset: 0; width: 100%; height: 100%; }
+
+/* Imposter wins by equaling the crew: the ship, dark and red. */
+.end-overrun{ background: #1a0b0a; border-color: #5a2a1c; }
+.end-overrun .end-ship{ filter: grayscale(0.7) sepia(0.6) hue-rotate(-30deg) saturate(2.4) brightness(0.55); }
+.end-red{ position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, transparent 30%, rgba(200,20,10,0.55)); animation: endPulse 2.4s ease-in-out infinite; }
+@keyframes endPulse{ 0%, 100%{ opacity: 0.55; } 50%{ opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce){
+  .end-conn{ animation: none; stroke-dashoffset: 0; }
+  .end-sys{ animation: none; opacity: 1; }
+  .end-astro{ animation: none; transform: translate(65%, -45%) rotate(25deg) scale(0.55); }
+  .end-red{ animation: none; }
+}
