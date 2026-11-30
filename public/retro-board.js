@@ -70,12 +70,17 @@
     img("valve/03-title-plate.webp", 65, 155, 770, 125);
     img("valve/05-instruction-plate.webp", 75, 302, 750, 90);
     var ly = Math.round(H * 0.38);
-    img("valve/11-orange-latch.webp", 0, ly, 40, 220);
+    img("valve/11-orange-latch.webp", 0, ly, 40, 220, "transform:scaleX(-1)"); // wider side faces out
     img("valve/11-orange-latch.webp", 860, ly, 40, 220);
     img("valve/14-hazard-strip.webp", 75, H - 50, 750, 40);
-    [[30, 28], [842, 28], [90, 200], [782, 200], [15, ly + 20], [15, ly + 165], [857, ly + 20], [857, ly + 165],
-     [30, H - 50], [842, H - 50], [205, 45], [677, 45]].forEach(function (s) {
-      img("valve/10-screw.webp", s[0], s[1], 28, 28);
+    // Screws sit inside the part they hold down, like the mockup: the four
+    // corners of the room plaque, both ends of the title plate, centred on
+    // each latch, and the chassis' bottom corners. None on an outer edge.
+    [[208, 36, 18], [208, 86, 18], [684, 36, 18], [684, 86, 18],
+     [96, 208, 18], [786, 208, 18],
+     [13, ly + 22, 18], [13, ly + 180, 18], [869, ly + 22, 18], [869, ly + 180, 18],
+     [28, H - 44, 20], [852, H - 44, 20]].forEach(function (s) {
+      img("valve/10-screw.webp", s[0], s[1], s[2], s[2]);
     });
     var params = new URLSearchParams(location.search);
     var room = text((o.icon || "") + "<span>" + (params.get("room") || o.room || "").replace(/[<>&]/g, "") + "</span>",

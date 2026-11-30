@@ -69,7 +69,7 @@
       <img src="../art/valve/10-screw.webp" style="left:252px;top:327px;width:25px;height:25px" alt="">
       <img src="../art/valve/10-screw.webp" style="left:322px;top:327px;width:25px;height:25px" alt="">
     </div>
-    <img src="../art/valve/11-orange-latch.webp" style="left:0;top:615px;width:40px;height:220px" alt="">
+    <img src="../art/valve/11-orange-latch.webp" style="left:0;top:615px;width:40px;height:220px;transform:scaleX(-1)" alt="">
     <img src="../art/valve/11-orange-latch.webp" style="left:860px;top:615px;width:40px;height:220px" alt="">
     <img src="../art/valve/12-crt-display.webp" style="left:45px;top:1230px;width:400px;height:175px" alt="">
     <img src="../art/valve/12-crt-display.webp" style="left:455px;top:1230px;width:400px;height:175px" alt="">
@@ -128,8 +128,8 @@
   }
   scale.innerHTML = svg;
   var screws = "";
-  [[30,28],[842,28],[90,200],[782,200],[15,635],[15,780],[857,635],[857,780],[30,1650],[842,1650],[205,45],[677,45]].forEach(function(s){
-    screws += '<img src="../art/valve/10-screw.webp" style="left:' + s[0] + 'px;top:' + s[1] + 'px;width:28px;height:28px" alt="">';
+  [[208,36,18],[208,86,18],[684,36,18],[684,86,18],[96,208,18],[786,208,18],[13,637,18],[13,795,18],[869,637,18],[869,795,18],[28,1656,20],[852,1656,20]].forEach(function(s){
+    screws += '<img src="../art/valve/10-screw.webp" style="left:' + s[0] + 'px;top:' + s[1] + 'px;width:' + s[2] + 'px;height:' + s[2] + 'px" alt="">';
   });
   document.getElementById("screws").outerHTML = screws;
 
