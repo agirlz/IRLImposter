@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12312a">
 <title>IRL Imposter</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="retro.css">
@@ -14,6 +16,12 @@
 </style>
 </head>
 <body>
+<button id="menuBtn" class="home-menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
+<div id="homeMenu" class="host-menu panel" hidden>
+  <button id="installBtn" class="block primary">📲 Install app</button>
+  <p class="hint" id="installHint" hidden></p>
+  <p class="hint" id="installNote">Adds IRL Imposter to this device's home screen.</p>
+</div>
 <div class="hull">
 <div class="wrap">
   <img class="porthole" src="art/home/home-ship-porthole.webp" alt="">
@@ -38,5 +46,17 @@
   </section>
 </div>
 </div>
+<script src="install.js"></script>
+<script>
+  // ☰ menu: opens on tap, closes on any tap outside it.
+  (function () {
+    var btn = document.getElementById("menuBtn"), menu = document.getElementById("homeMenu");
+    function setMenu(open) { menu.hidden = !open; btn.setAttribute("aria-expanded", open); btn.classList.toggle("on", open); }
+    btn.addEventListener("click", function (e) { e.stopPropagation(); setMenu(menu.hidden); });
+    document.addEventListener("click", function (e) { if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
+    IRLInstall.attach(document.getElementById("installBtn"), document.getElementById("installHint"));
+    if (document.getElementById("installBtn").hidden) document.getElementById("installNote").textContent = "Nothing else here yet.";
+  })();
+</script>
 </body>
 </html>

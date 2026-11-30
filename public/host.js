@@ -22,6 +22,7 @@ function setMenu(open) {
   $("#menuBtn").classList.toggle("on", open);
 }
 $("#menuBtn").addEventListener("click", (e) => { e.stopPropagation(); setMenu($("#hostMenu").hidden); });
+if (window.IRLInstall) IRLInstall.attach($("#installBtn"), $("#installHint"));
 document.addEventListener("click", (e) => {
   if (!$("#hostMenu").hidden && !$("#hostMenu").contains(e.target)) setMenu(false);
 });

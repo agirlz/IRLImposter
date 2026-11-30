@@ -150,6 +150,12 @@
 .painted .host-menu{ position: fixed; top: 52px; right: 6px; z-index: 70; width: min(320px, calc(100vw - 12px)); max-height: calc(100vh - 64px); overflow: auto;
   box-shadow: 0 10px 24px rgba(0,0,0,0.5); margin: 0; }
 .painted .host-menu[hidden]{ display: none; }
+/* Home page ☰: a lone key in the top-right corner, opening the same menu panel. */
+.painted .home-menu-btn{ position: fixed; top: 6px; right: 8px; z-index: 65; width: 46px; min-height: 40px !important; font-size: 18px !important;
+  border-width: 10px 12px !important; padding: 0 0 2px !important; }
+.painted .home-menu-btn.on{ border-image-source: url(art/keypad/key-yellow-normal.webp) !important; }
+.painted #homeMenu{ top: 52px; }
+.painted #homeMenu .hint{ margin: 8px 0 0; }
 .painted .host-menu h3{ margin: 0 0 4px; font: 400 16px var(--display); letter-spacing: 0.04em; color: #1f4a43; }
 .painted .host-menu .pin-choice button{ min-height: 40px; font-size: 14px; border-width: 11px 13px; }
 .painted .host-menu .chip-row{ font-size: 12px; }

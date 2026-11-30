@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="icon" type="image/png" href="favicon-48.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#12312a">
 <title>IRL Imposter — Host</title>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="retro.css">
@@ -59,6 +61,8 @@
   <button id="menuJoinBtn" class="block mt" hidden>🙋 Play too</button>
   <h3 class="mt">Network info</h3>
   <div id="networkInfoBody" class="stack"></div>
+  <button id="installBtn" class="block mt">📲 Install app</button>
+  <p class="hint" id="installHint" hidden></p>
   <button id="resetAllBtn" class="block mt">♻ Reset game</button>
   <p class="hint center" id="resetAllHint">Ends any round and clears every player. Screens stay set up.</p>
 </div>
@@ -160,6 +164,7 @@
 <script src="client-common.js"></script>
 <script src="ending.js"></script>
 <script src="sfx.js"></script>
+<script src="install.js"></script>
 <script src="host.js"></script>
 </body>
 </html>

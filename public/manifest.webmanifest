@@ -1,0 +1,15 @@
+{
+  "name": "IRL Imposter",
+  "short_name": "IRL Imposter",
+  "description": "A real-life party game for phones placed around the house.",
+  "start_url": "index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#12312a",
+  "theme_color": "#12312a",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}
