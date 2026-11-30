@@ -40,6 +40,13 @@
   ];
   var WIRES = 5, SEGS = 20;
   var SRC_X = 140, REST_BACK = 175, PLUG_L = 170, PLUG_H = 71, PORT_X = 765, BADGE_X = 655;
+  // Plugging in (ChatGPT's conduit-connection kit): the side-on plug is for
+  // dragging; on a good connection it shows the angled approach view, tip on
+  // the socket, for a moment, then the seated rear view over the socket with
+  // a short settle. Anchors are fractions of each picture's full canvas.
+  var SEAT = { size: 140, align: [0.5, 0.43], entry: [0.495, 0.645] };
+  var APPROACH = { size: 200, tip: [0.915, 0.195], entry: [0.205, 0.65] };
+  var APPROACH_MS = 120, SETTLE_MS = 100;
   var BOUNDS = { x0: 70, x1: 840, y0: 440, y1: 1360 };
   var SNAP = 95;
   var reduced = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -110,7 +117,9 @@
   function build(){
     var chosen = shuffle(PALETTE.slice()).slice(0, WIRES);
     var order = shuffle(chosen.map(function(_, i){ return i; }));
-    var under = el("g", {}), cableShadows = el("g", { transform: "translate(0,12)", opacity: 0.35 }), cables = el("g", {}), plugs = el("g", {}), hits = el("g", {});
+    // Layers: sockets, long cables, connectors, then the short last stretch of
+    // a connected cable drawn over its connector into the rear opening.
+    var under = el("g", {}), cableShadows = el("g", { transform: "translate(0,12)", opacity: 0.35 }), cables = el("g", {}), plugs = el("g", {}), tails = el("g", {}), hits = el("g", {});
     wires = chosen.map(function(c, i){
       var y = rowY(i), py = rowY(order.indexOf(i));
       var w = { id: i, hex: c.hex, shape: c.shape, y: y, portY: py, connected: false,
@@ -130,6 +139,19 @@
       w.sheen = el("path", { fill: "none", stroke: "rgba(255,255,255,0.38)", "stroke-width": 5, "stroke-linecap": "round", transform: "translate(0,-4)" }, cables);
       w.plug = el("g", {}, plugs);
       el("image", { href: "../art/modules/conduit-plug.webp", x: 0, y: -PLUG_H / 2, width: PLUG_L, height: PLUG_H }, w.plug);
+      w.approach = el("image", { href: "../art/modules/conduit-plug-approach.webp", width: APPROACH.size, height: APPROACH.size,
+        x: PORT_X - APPROACH.tip[0] * APPROACH.size, y: py - APPROACH.tip[1] * APPROACH.size, visibility: "hidden" }, plugs);
+      w.seated = el("image", { href: "../art/modules/conduit-plug-seated.webp", width: SEAT.size, height: SEAT.size,
+        x: PORT_X - SEAT.align[0] * SEAT.size, y: py - SEAT.align[1] * SEAT.size, visibility: "hidden" }, plugs);
+      // the last stretch into the rear opening: dark rubber sleeve, then the coloured cable
+      // (flat ends where it joins the long cable, so there's no seam)
+      w.tailOutline = el("path", { fill: "none", stroke: "#1b1712", "stroke-width": 30, "stroke-linecap": "butt", visibility: "hidden" }, tails);
+      w.tailSleeve = el("path", { fill: "none", stroke: "#141210", "stroke-width": 34, "stroke-linecap": "round", visibility: "hidden" }, tails);
+      w.tailBody = el("path", { fill: "none", stroke: w.hex, "stroke-width": 21, "stroke-linecap": "butt", visibility: "hidden" }, tails);
+      w.tailSheen = el("path", { fill: "none", stroke: "rgba(255,255,255,0.38)", "stroke-width": 5, "stroke-linecap": "butt", transform: "translate(0,-4)", visibility: "hidden" }, tails);
+      // a rounded end where the cable meets the plug (only that end: the
+      // other one stays flat so it joins the long cable without a seam)
+      w.tailCap = el("circle", { r: 10.5, fill: w.hex, visibility: "hidden" }, tails);
       // finger-sized targets: the plug at rest, and the port
       w.peg = el("circle", { cx: REST_BACK + PLUG_L / 2, cy: y, r: 85, fill: "transparent", "data-role": "peg", "data-id": i }, hits);
       el("circle", { cx: PORT_X, cy: py, r: 80, fill: "transparent", "data-role": "port", "data-id": i, "pointer-events": "none" }, hits);
@@ -144,7 +166,19 @@
   }
 
   // ---- rope simulation ----
-  function backOf(w){ return { x: w.tip.x - Math.cos(w.angle) * PLUG_L, y: w.tip.y - Math.sin(w.angle) * PLUG_L }; }
+  function pose(w){
+    if (!w.connected) return "side";
+    if (reduced) return "seated";
+    return performance.now() - w.connectedAt < APPROACH_MS ? "approach" : "seated";
+  }
+  // Where the cable ends: the side plug's rear, or the rear opening of the
+  // approach / seated view.
+  function backOf(w){
+    var p = pose(w);
+    if (p === "approach") return { x: PORT_X + (APPROACH.entry[0] - APPROACH.tip[0]) * APPROACH.size, y: w.portY + (APPROACH.entry[1] - APPROACH.tip[1]) * APPROACH.size };
+    if (p === "seated") return { x: PORT_X + (SEAT.entry[0] - SEAT.align[0]) * SEAT.size, y: w.portY + (SEAT.entry[1] - SEAT.align[1]) * SEAT.size };
+    return { x: w.tip.x - Math.cos(w.angle) * PLUG_L, y: w.tip.y - Math.sin(w.angle) * PLUG_L };
+  }
   function step(w, dt){
     var pts = w.pts, n = pts.length, i, back = backOf(w);
     var span = Math.hypot(back.x - SRC_X, back.y - w.y);
@@ -171,8 +205,29 @@
     }
     var last = p[p.length - 1]; d += "L" + last.x.toFixed(1) + " " + last.y.toFixed(1);
     w.shadow.setAttribute("d", d); w.outline.setAttribute("d", d); w.body.setAttribute("d", d); w.sheen.setAttribute("d", d);
-    var back = backOf(w);
+    var back = backOf(w), ps = pose(w);
     w.plug.setAttribute("transform", "translate(" + back.x.toFixed(1) + "," + back.y.toFixed(1) + ") rotate(" + (w.angle * 180 / Math.PI).toFixed(1) + ")");
+    w.plug.setAttribute("visibility", ps === "side" ? "visible" : "hidden");
+    w.approach.setAttribute("visibility", ps === "approach" ? "visible" : "hidden");
+    w.seated.setAttribute("visibility", ps === "seated" ? "visible" : "hidden");
+    if (ps === "seated" && !reduced){
+      // a short settle: lands a touch large and eases down onto the socket
+      var t = Math.min(1, (performance.now() - w.connectedAt - APPROACH_MS) / SETTLE_MS), k = 1 + 0.08 * (1 - t) * (1 - t);
+      w.seated.setAttribute("transform", "translate(" + PORT_X + "," + w.portY + ") scale(" + k.toFixed(3) + ") translate(" + (-PORT_X) + "," + (-w.portY) + ")");
+    }
+    // connected: the cable's last stretch is drawn over the connector, ending
+    // in a dark sleeve inside the rear opening
+    var showTail = ps !== "side";
+    if (showTail){
+      var n = p.length, a = p[n - 4], b = p[n - 3], c = p[n - 2];
+      var td = "M" + a.x.toFixed(1) + " " + a.y.toFixed(1) + "Q" + b.x.toFixed(1) + " " + b.y.toFixed(1) + " " + ((b.x + c.x) / 2).toFixed(1) + " " + ((b.y + c.y) / 2).toFixed(1) + "L" + back.x.toFixed(1) + " " + back.y.toFixed(1);
+      w.tailOutline.setAttribute("d", td); w.tailBody.setAttribute("d", td); w.tailSheen.setAttribute("d", td);
+      // the sleeve is just the last bit, sitting in the opening
+      var dx = back.x - c.x, dy = back.y - c.y, len = Math.hypot(dx, dy) || 1, k = Math.min(1, 16 / len);
+      w.tailSleeve.setAttribute("d", "M" + (back.x - dx * k).toFixed(1) + " " + (back.y - dy * k).toFixed(1) + "L" + back.x.toFixed(1) + " " + back.y.toFixed(1));
+      w.tailCap.setAttribute("cx", back.x.toFixed(1)); w.tailCap.setAttribute("cy", back.y.toFixed(1));
+    }
+    [w.tailOutline, w.tailSleeve, w.tailBody, w.tailSheen, w.tailCap].forEach(function(e){ e.setAttribute("visibility", showTail ? "visible" : "hidden"); });
   }
 
   // Each frame: move every plug toward where it belongs (finger, socket or
@@ -234,6 +289,7 @@
 
   function lock(w){
     w.connected = true; connections++;
+    w.connectedAt = performance.now();
     w.peg.style.cursor = "default"; w.peg.style.pointerEvents = "none";
     w.ring.setAttribute("opacity", 0.9); w.ring.style.filter = "drop-shadow(0 0 10px " + w.hex + ")";
     updateStatus(); sfxConnect();
