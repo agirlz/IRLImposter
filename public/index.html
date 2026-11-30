@@ -13,15 +13,20 @@
 <link rel="stylesheet" href="painted.css">
 <style>
   .block-link{ display: block; text-decoration: none; }
+  /* Install: a small, quiet chip in the bottom corner (like the Learn page's
+     deck link), with its how-to tip popping up just above it. */
+  .painted .install-chip, .painted .install-chip:hover, .painted .install-chip:active:not(:disabled){ position: fixed; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 20;
+    width: auto; min-height: 0; padding: 5px 10px; border-radius: 10px; background: rgba(8,26,22,0.6); border: 1px solid rgba(185,162,120,0.6);
+    border-image: none; filter: none; box-shadow: none; color: #cfe8d9; font: 800 11px var(--body); letter-spacing: 0.04em; text-transform: none; opacity: 0.75; }
+  .painted .install-chip:active:not(:disabled){ opacity: 1; transform: none; }
+  .install-tip{ position: fixed; right: 10px; bottom: calc(46px + env(safe-area-inset-bottom)); z-index: 20; max-width: 240px; margin: 0;
+    padding: 8px 10px; border-radius: 10px; background: rgba(8,26,22,0.92); border: 1px solid rgba(185,162,120,0.6);
+    color: #cfe8d9; font: 600 12px/1.35 var(--body); }
 </style>
 </head>
 <body>
-<button id="menuBtn" class="home-menu-btn" aria-label="Menu" aria-expanded="false">☰</button>
-<div id="homeMenu" class="host-menu panel" hidden>
-  <button id="installBtn" class="block primary">📲 Install app</button>
-  <p class="hint" id="installHint" hidden></p>
-  <p class="hint" id="installNote">Adds IRL Imposter to this device's home screen.</p>
-</div>
+<button id="installBtn" class="install-chip" title="Add IRL Imposter to this device's home screen">📲 Install</button>
+<p class="install-tip" id="installHint" hidden></p>
 <div class="hull">
 <div class="wrap">
   <img class="porthole" src="art/home/home-ship-porthole.webp" alt="">
@@ -48,14 +53,11 @@
 </div>
 <script src="install.js"></script>
 <script>
-  // ☰ menu: opens on tap, closes on any tap outside it.
   (function () {
-    var btn = document.getElementById("menuBtn"), menu = document.getElementById("homeMenu");
-    function setMenu(open) { menu.hidden = !open; btn.setAttribute("aria-expanded", open); btn.classList.toggle("on", open); }
-    btn.addEventListener("click", function (e) { e.stopPropagation(); setMenu(menu.hidden); });
-    document.addEventListener("click", function (e) { if (!menu.hidden && !menu.contains(e.target)) setMenu(false); });
-    IRLInstall.attach(document.getElementById("installBtn"), document.getElementById("installHint"));
-    if (document.getElementById("installBtn").hidden) document.getElementById("installNote").textContent = "Nothing else here yet.";
+    var tip = document.getElementById("installHint");
+    IRLInstall.attach(document.getElementById("installBtn"), tip);
+    // The how-to tip closes on any tap away from it.
+    document.addEventListener("click", function (e) { if (!tip.hidden && e.target !== tip) tip.hidden = true; });
   })();
 </script>
 </body>
