@@ -349,6 +349,18 @@
 .ps .section-badge .sec-icon.big{ height: 56%; vertical-align: middle; }
 .ps .section-badge{ font-size: 0; }
 .ps .lobby-section-tile .lst-icon .sec-icon{ height: 30px; vertical-align: middle; }
+/* Welcome (lobby) screen: lighter section chips and room to breathe
+   between the groups, instead of heavy tiles packed edge to edge. */
+.ps #lobbyPanel{ padding-left: 10px; padding-right: 10px; }
+.ps #lobbyPanel .divider{ margin: 14px 0 8px; }
+.ps #lobbyPanel .joined-row{ margin-top: 0; justify-content: center; }
+.ps #lobbyPanel .lobby-sections{ gap: 6px 8px; margin: 0; }
+.ps #lobbyPanel .lobby-section-tile{ gap: 7px; padding: 5px 8px; border-width: 2px; border-radius: 10px; box-shadow: inset 0 2px 5px rgba(0,0,0,0.45); min-width: 0; }
+.ps #lobbyPanel .lobby-section-tile .lst-icon .sec-icon{ height: 22px; }
+.ps #lobbyPanel .lobby-section-tile .lst-name{ font-size: 13px; line-height: 1.15; min-width: 0; overflow-wrap: anywhere; }
+.ps #lobbyPanel .lobby-section-tile .lst-name small{ font-size: 10px; }
+.ps #lobbyPanel .learn-row{ margin-top: 18px !important; }
+.ps #lobbyPanel #lobbyContinueBtn{ margin-top: 12px; }
 .ps .sabotage-tile .tile-icon{ background: none !important; }
 .ps .sabotage-tile .tile-icon .sec-icon{ height: 56px; }
 .ps .role-art{ width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(0,0,0,0.4)); }
