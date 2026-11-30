@@ -462,7 +462,7 @@
 <link rel="stylesheet" href="ending.css">
 </head>
 <body>
-<button id="dashboardBtn" class="corner-btn">📋 Dashboard</button>
+<button id="dashboardBtn" class="corner-btn icon-only" aria-label="Dashboard" title="Dashboard">📋</button>
 <div class="build-stamp" id="buildStamp"></div>
 <a class="deck-btn" id="deckBtn" href="deck.html" hidden>▦ Screen deck</a>
 <div class="sabotage-corner" id="sabotageCorner" hidden>
@@ -496,25 +496,26 @@
   <section class="panel" id="lobbyPanel" hidden>
     <div class="eyebrow">You're in</div>
     <h2 style="text-align:center;margin-top:2px;" id="lobbyWelcome">Welcome, Player</h2>
-    <p class="hint center">Hang tight until the host starts the round — here's who else has joined and which rooms are in play tonight.</p>
+    <p class="hint center">Hang tight until the host starts the round.</p>
 
-    <div class="divider mt"><div class="line"></div><span>Players joined</span><div class="line"></div></div>
+    <div class="divider"><div class="line"></div><span>Players joined</span><div class="line"></div></div>
     <div class="joined-row" id="lobbyRoster"></div>
 
     <div class="divider"><div class="line"></div><span>Ship sections</span><div class="line"></div></div>
     <div class="lobby-sections" id="lobbySections"></div>
 
-    <div class="divider"><div class="line"></div><span>Before the round starts</span><div class="line"></div></div>
-    <button id="lobbyTutorialBtn" class="secondary-btn tutorial block"><span class="ic">📖</span> View Tutorial</button>
-    <button id="lobbyPracticeBtn" class="secondary-btn practice block"><span class="ic">🎮</span> Practice Games</button>
+    <div class="learn-row mt">
+      <button id="lobbyTutorialBtn" class="secondary-btn tutorial"><span class="ic">📖</span> Tutorial</button>
+      <button id="lobbyPracticeBtn" class="secondary-btn practice"><span class="ic">🎮</span> Games</button>
+    </div>
 
-    <button id="lobbyContinueBtn" class="primary block mt">Continue →</button>
-    <p class="hint center mt">Handing the terminal to someone else? Tap Continue — this brings back the Join screen for the next player.</p>
+    <button id="lobbyContinueBtn" class="primary block mt">Next player →</button>
+    <p class="hint center">Brings back the Join screen for whoever's next.</p>
   </section>
 
   <section class="panel" id="frontScreenPanel" hidden>
     <h2>Join the game</h2>
-    <p class="hint">Everyone joins from whichever terminal is nearest — there's no separate personal phone this round.</p>
+    <p class="hint">Join from whichever screen is nearest.</p>
     <div class="stack mt">
       <div>
         <label for="joinNameInput">Your name</label>
@@ -525,9 +526,10 @@
     </div>
     <div class="joined-row" id="joinedList"></div>
 
-    <div class="divider"><div class="line"></div><span>Before the round starts</span><div class="line"></div></div>
-    <button id="viewTutorialBtn" class="secondary-btn tutorial block"><span class="ic">📖</span> View Tutorial</button>
-    <button id="practiceGamesBtn" class="secondary-btn practice block"><span class="ic">🎮</span> Practice Games</button>
+    <div class="learn-row mt">
+      <button id="viewTutorialBtn" class="secondary-btn tutorial"><span class="ic">📖</span> Tutorial</button>
+      <button id="practiceGamesBtn" class="secondary-btn practice"><span class="ic">🎮</span> Games</button>
+    </div>
   </section>
 
   <div id="sabotageBanner" class="panel" hidden>
@@ -542,6 +544,7 @@
     </div>
     <div id="sabotageConsoleBigIcon" hidden></div>
     <div class="sab-timer"><span id="sabotageConsoleCountdown">--</span></div>
+    <div class="sab-breaker" id="sabBreaker" hidden aria-hidden="true"><img src="art/alert/breaker.webp" alt=""><img class="on" src="art/alert/breaker-on.webp" alt=""></div>
     <div id="sabotageSlots"></div>
     <div class="progress-bar" id="sabotageHoldBarWrap" hidden><div id="sabotageHoldBar" style="width:0%"></div></div>
     <p class="hint center" id="sabotageHoldHint"></p>
@@ -598,7 +601,7 @@
     <div class="logged-actions">
       <button id="logoutBtn" class="logout-btn">🔒 Log Out</button>
       <div class="logout-warning" id="logoutWarning" hidden>Anyone can read this screen</div>
-      <button id="privateHoldBtn" class="peek-btn">👆 Private (hold)</button>
+      <button id="privateHoldBtn" class="peek-btn" title="Hold to see your role">👆 Private</button>
     </div>
   </section>
 
@@ -664,7 +667,7 @@
 
 <div class="overlay siren" id="overlay-redalert" hidden>
   <div class="panel">
-    <div class="beacon" aria-hidden="true"><div class="beacon-sweep"></div><img src="art/alert/beacon.webp" alt=""></div>
+    <div class="beacon" aria-hidden="true"><div class="beacon-sweep"></div><img src="art/alert/beacon.webp" alt=""><img class="lit" src="art/alert/beacon-on.webp" alt=""></div>
     <div class="eyebrow">🚨 Red Alert</div>
     <h2 id="redAlertCalledBy">—</h2>
     <div class="countdown" id="redAlertCountdown">--</div>

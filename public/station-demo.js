@@ -80,6 +80,11 @@
     "dashboard": () => { game(); place("Electrical"); state.phase = "active"; state.view = "idleLogin"; render(); $("#dashboardBtn").click(); },
     "lights-out": () => { game(); place("Engineering"); sabotage(LIGHTS); render(); },
     "lights-fix": () => { game(); place("Electrical"); sabotage(LIGHTS, [{ playerId: null }]); render(); },
+    "lights-holding": () => {
+      game(); place("Electrical"); sabotage(LIGHTS, [claimed("p1", "Ann", true)]); render();
+      let t = 0;
+      setInterval(() => { t = (t + 100) % 4600; state.sabotageHoldProgress = { elapsedMs: Math.min(t, 4000), neededMs: 4000 }; renderSabotageConsole(); }, 100);
+    },
     "reactor-signin": () => { game(); place("Reactor"); sabotage(MELT, [{ playerId: null }, { playerId: null }]); render(); },
     "reactor-ready": () => { game(); place("Reactor"); sabotage(MELT, [claimed("p1", "Ann"), claimed("p2", "Bob")]); render(); },
     "reactor-holding": () => {

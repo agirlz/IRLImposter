@@ -153,7 +153,7 @@ function themeFor(name) {
 }
 // Painted section badges (art/icons/); sections without one yet keep their
 // emoji. Returns HTML.
-const SECTION_ART = { Electrical: 1, Reactor: 1, Engineering: 1, Navigation: 1, Medbay: 1 };
+const SECTION_ART = { Electrical: 1, Reactor: 1, Engineering: 1, Navigation: 1, Medbay: 1, Communications: 1 };
 function sectionIcon(name, cls) {
   return SECTION_ART[name]
     ? `<img class="sec-icon ${cls || ""}" src="art/icons/section-${String(name).toLowerCase()}.webp" alt="">`
@@ -1386,7 +1386,8 @@ function showSabotageCorner(sab) {
   const el = $("#sabotageCorner");
   const isReactor = sab.needs > 1;
   el.classList.toggle("minor", !isReactor);
-  $("#sabotageCornerIcon").textContent = isReactor ? "☢" : "⚡";
+  // The painted section icon reads far better than a ☢ / ⚡ glyph on the dark badge.
+  $("#sabotageCornerIcon").innerHTML = `<img src="art/icons/section-${isReactor ? "reactor" : "electrical"}.webp" alt="${isReactor ? "Reactor meltdown" : "Lights out"}">`;
   $("#sabotageCornerLabel").textContent = roomOf(sab.section) || sab.section || sab.label;
   show(el);
   const totalMs = sab.deadline - state.sabotageStartedAt;
@@ -1510,6 +1511,9 @@ function renderSabotageConsole() {
   // Lightweight per-tick updates: swap each pad's picture and strip text.
   const allVerified = slots.length > 0 && slots.every((s) => s.codeVerified);
   const allHolding = allVerified && slots.every((s) => s.holding);
+  // Lights Out fix: the breaker's lever flips up while it's being held.
+  $("#sabBreaker").hidden = isReactor;
+  $("#sabBreaker").classList.toggle("flipped", !isReactor && allHolding);
   slots.forEach((slot, i) => {
     const pad = $("#sabotageHoldBtn" + i);
     if (!pad) return;

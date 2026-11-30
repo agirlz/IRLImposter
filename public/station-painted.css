@@ -29,7 +29,9 @@
 .ps .section-sub{ position: relative; z-index: 1; margin: -9px auto 6px !important; }
 .ps #loggedInPanel{ max-height: calc(100vh - 186px); max-height: calc(100dvh - 186px); }
 .ps #loggedInPanel.tasking{ height: calc(100vh - 186px); height: calc(100dvh - 186px); }
-.ps .logged-actions button{ min-height: 44px !important; font-size: 15px !important; border-width: 12px 14px !important; padding: 0 6px 3px !important; }
+/* Log Out / Private: small, quiet keys under the task (the urgent Log Out stays big). */
+.ps .logged-actions{ margin-top: 6px; }
+.ps .logged-actions button{ min-height: 36px !important; font-size: 12px !important; border-width: 10px 12px !important; padding: 0 6px 2px !important; }
 .ps .logout-btn.urgent{ font-size: 20px !important; }
 @media (max-height: 640px){
   .ps #loggedInPanel{ max-height: calc(100vh - 170px); max-height: calc(100dvh - 170px); }
@@ -51,6 +53,21 @@
 .ps .sabotage-corner.minor{ box-shadow: 0 0 16px rgba(255,190,60,0.5), inset 0 2px 8px rgba(0,0,0,0.6); }
 .ps .sabotage-corner-label{ font: 400 10px var(--display); letter-spacing: 0.08em; }
 .ps .sabotage-corner-meter{ background: #0b241c; border: 1px solid var(--rim); }
+.ps .sabotage-corner-icon img{ display: block; width: 40px; height: 40px; filter: drop-shadow(0 0 6px rgba(255,90,70,0.9)) drop-shadow(0 0 2px #fff); }
+.ps .sabotage-corner.minor .sabotage-corner-icon img{ filter: drop-shadow(0 0 6px rgba(255,190,60,0.9)) drop-shadow(0 0 2px #fff); }
+.ps .sabotage-corner-label{ font-size: 11px !important; color: #ff7a66; }
+/* "Sabotage elsewhere" strip: one slim line, clear of the corner badge,
+   and the task panel gives up exactly that much height so nothing scrolls. */
+.ps #sabotageBanner{ margin: 0 84px 6px 0; padding: 0 !important; border-width: 10px 12px !important; border-image-width: 10px 12px !important;
+  min-height: 0; height: 46px; box-sizing: border-box; display: flex; align-items: center; }
+.ps #sabotageBanner[hidden]{ display: none; }
+.ps #sabotageBannerText{ font: 800 12.5px/1.2 var(--body); }
+.ps body:has(#sabotageBanner:not([hidden])) #loggedInPanel{ max-height: calc(100dvh - 238px); }
+.ps body:has(#sabotageBanner:not([hidden])) #loggedInPanel.tasking{ height: calc(100dvh - 238px); }
+@media (max-height: 640px){
+  .ps body:has(#sabotageBanner:not([hidden])) #loggedInPanel{ max-height: calc(100dvh - 222px); }
+  .ps body:has(#sabotageBanner:not([hidden])) #loggedInPanel.tasking{ height: calc(100dvh - 222px); }
+}
 .ps .section-title{ flex: 1; margin: 0; padding: 4px 10px 6px; color: var(--cream); text-shadow: 0 3px 0 rgba(6,24,20,0.6);
   border-style: solid; border-width: 14px 22px; border-image: url(art/valve/03-title-plate.webp) 60 80 fill / 14px 22px stretch;
   font: 400 30px/1.05 var(--display); letter-spacing: 0.04em; }
@@ -85,6 +102,12 @@
 
 /* Dashboard corner key */
 .ps .corner-btn:not(.tutorial-close-btn){ font-size: 12px !important; min-height: 40px !important; padding: 1px 8px 4px !important; border-width: 11px 13px !important; opacity: 1; }
+.ps .corner-btn.icon-only{ width: 44px; font-size: 17px !important; padding: 0 0 3px !important; }
+
+/* Tutorial and practice games: two small keys side by side */
+.ps .learn-row{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+.ps .learn-row .secondary-btn{ margin: 0; min-width: 0; width: 100%;min-height: 44px; font-size: 14px; gap: 6px; padding-left: 4px; padding-right: 4px; }
+.ps .learn-row .secondary-btn .ic{ font-size: 16px; }
 
 /* Red Alert: the big coral key along the bottom */
 .ps .fixed-actions{ background: linear-gradient(0deg, rgba(8,26,22,0.92) 50%, transparent); }
@@ -318,3 +341,14 @@
 @keyframes beaconSpin{ to{ transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce){ .ps .beacon-sweep{ animation: none; opacity: 0.5; } }
 @media (max-height: 640px){ .ps .beacon{ width: 84px; } }
+
+/* Red Alert beacon flashes between its dark and lit pictures */
+.ps .beacon img.lit{ position: absolute; inset: 0; animation: beaconFlash 0.9s steps(1, end) infinite; }
+@keyframes beaconFlash{ 0%{ opacity: 1; } 50%{ opacity: 0; } }
+@media (prefers-reduced-motion: reduce){ .ps .beacon img.lit{ animation: none; opacity: 1; } }
+/* Lights Out fix at Electrical: the breaker, lever up while it's held */
+.ps .sab-breaker{ position: relative; width: 104px; margin: 0 auto 8px; }
+.ps .sab-breaker[hidden]{ display: none; }
+.ps .sab-breaker img{ display: block; width: 100%; height: auto; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.35)); }
+.ps .sab-breaker img.on{ position: absolute; inset: 0; opacity: 0; transition: opacity 0.15s; }
+.ps .sab-breaker.flipped img.on{ opacity: 1; }
