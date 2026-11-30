@@ -181,7 +181,7 @@
 .painted .sec-remove{ min-height: 22px !important; width: 22px; padding: 0 !important; border: 0 !important; background: #6b2a22 !important; color: #fff !important;
   border-radius: 6px !important; font: 800 12px var(--body) !important; }
 .painted .sec-name{ font: 400 15px var(--display); letter-spacing: 0.02em; white-space: nowrap; }
-.painted .sec-status{ text-align: right; font: 800 11.5px var(--body); color: #9fb5aa; overflow-wrap: anywhere; }
+.painted .sec-status{ text-align: right; font: 800 11.5px var(--body); color: #9fb5aa; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .painted .sec-row.live .sec-status{ color: #a5ffc2; }
 .painted .ship-map{ max-width: 270px; margin-left: auto; margin-right: auto; }
 .painted #stationPane{ position: fixed; left: 0; right: 0; top: 48px; bottom: 0; z-index: 50; background: #12312a; }

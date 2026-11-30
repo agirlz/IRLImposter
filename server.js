@@ -18,7 +18,10 @@ const { attach } = require("./public/game-core.js");
 const PORT = process.env.PORT || 3000;
 
 const app = express();
-app.use(express.static(path.join(__dirname, "public")));
+// no-cache: the browser always checks for a newer copy (a cheap 304 when
+// nothing changed), so a page and its script can never come from two
+// different versions after an update.
+app.use(express.static(path.join(__dirname, "public"), { setHeaders: (res) => res.setHeader("Cache-Control", "no-cache") }));
 
 const server = http.createServer(app);
 const io = new Server(server);

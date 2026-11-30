@@ -8,8 +8,7 @@ $("#startBtn").addEventListener("click", () => socket.emit("host:start"));
 if (window.SFX) SFX.hum(!window.IRL_DEMO);
 function renderSoundToggle() {
   const off = window.SFX && SFX.muted();
-  $("#soundToggle").textContent = off ? "🔇" : "🔊";
-  $("#soundToggle").setAttribute("aria-label", off ? "Sound off" : "Sound on");
+  $("#soundToggle").textContent = off ? "🔇 Sound: Off" : "🔊 Sound: On";
 }
 $("#soundToggle").addEventListener("click", () => { if (window.SFX) SFX.setMuted(!SFX.muted()); renderSoundToggle(); });
 renderSoundToggle();
