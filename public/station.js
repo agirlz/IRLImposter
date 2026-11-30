@@ -1827,7 +1827,8 @@ function renderGameOver() {
   list.innerHTML = "";
   (state.gameOver.reveal || []).forEach((p) => {
     const li = document.createElement("li");
-    li.innerHTML = `<span>${escapeHtml(p.name)}</span><span class="pill">${p.role === "impostor" ? "Imposter" : "Crewmate"}</span>`;
+    if (p.role === "impostor") li.className = "imp";
+    li.innerHTML = `<span>${escapeHtml(p.name)}</span><span class="pill">${p.role === "impostor" ? "Imposter" : "Crew"}</span>`;
     list.appendChild(li);
   });
 }

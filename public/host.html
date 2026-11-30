@@ -38,53 +38,63 @@
 </style>
 </head>
 <body>
-<!-- This device is the host AND a station: Control is the dashboard, Station
-     is this device's own terminal. Same tab, so the game never gets paused. -->
-<nav class="host-tabs" role="tablist">
-  <button id="tabControl" role="tab" aria-selected="true" class="on">🛠 Control</button>
-  <button id="tabStation" role="tab" aria-selected="false">📟 Station</button>
+<!-- This device is the host AND a station: the bar switches between the host
+     dashboard and this device's own terminal (same tab, so the game never
+     gets paused). Sound and the settings menu live in the bar too. -->
+<nav class="host-bar">
+  <button id="tabSwitch" class="bar-btn">📟 My station</button>
+  <span class="bar-spacer"></span>
+  <button id="soundToggle" class="bar-btn icon" aria-label="Sound">🔊</button>
+  <button id="menuBtn" class="bar-btn icon" aria-label="Settings" aria-expanded="false">☰</button>
 </nav>
+<div id="hostMenu" class="host-menu panel" hidden>
+  <div id="pinPanel">
+    <h3>Player PINs</h3>
+    <div class="pin-choice" role="group" aria-label="PIN length">
+      <button id="pin3Btn">3 digits</button>
+      <button id="pin1Btn">1 digit</button>
+    </div>
+    <p class="hint" id="pinHint"></p>
+  </div>
+  <button id="menuJoinBtn" class="block mt" hidden>🙋 Play too</button>
+  <h3 class="mt">Network info</h3>
+  <div id="networkInfoBody" class="stack"></div>
+  <button id="resetAllBtn" class="block mt">♻ Reset game</button>
+  <p class="hint center" id="resetAllHint">Ends any round and clears every player. Screens stay set up.</p>
+</div>
+<div id="namePrompt" class="name-prompt" hidden>
+  <div class="panel">
+    <h2>You're hosting</h2>
+    <p class="hint">Enter your name to play too. This device is also a station.</p>
+    <input type="text" id="hostNameInput" maxlength="24" placeholder="Your name" autocomplete="off" class="mt">
+    <div class="pin-choice mt" role="group" aria-label="PIN length">
+      <button id="promptPin3Btn">3-digit PINs</button>
+      <button id="promptPin1Btn">1-digit PINs</button>
+    </div>
+    <button id="hostJoinBtn" class="primary block mt">Join &amp; host</button>
+    <div id="hostJoinError" class="hint mt" style="color:var(--bad)"></div>
+    <button id="hostSkipBtn" class="link-btn mt">Just host, I'm not playing</button>
+  </div>
+</div>
 <div id="stationPane" hidden><iframe id="hostStation" title="This device's station"></iframe></div>
 <div class="hull" id="controlPane">
 <div class="wrap">
-  <div class="eyebrow">IRL Imposter</div>
-  <h1 class="title">Host Dashboard</h1>
+  <h1 class="title">Host</h1>
 
   <section class="panel">
     <div class="row">
       <h2 style="margin:0">Status</h2>
       <span class="pill" id="phasePill"><span class="dot"></span><span id="phaseText">Lobby</span></span>
     </div>
-    <p class="hint mt" id="joinHint"></p>
-    <button id="soundToggle" class="block mt">🔊 Sound: On</button>
-    <button id="resetAllBtn" class="block mt">♻ Reset game</button>
-    <p class="hint center" id="resetAllHint">Ends any round and clears every player. Screens stay set up.</p>
-  </section>
-
-  <section class="panel" id="pinPanel">
-    <h2>Player PINs</h2>
-    <div class="pin-choice" role="group" aria-label="PIN length">
-      <button id="pin3Btn">3 digits</button>
-      <button id="pin1Btn">1 digit</button>
+    <div id="serverCodePanel" class="key-row mt" hidden>
+      <div><b id="serverCodeTitle">Game key</b><p class="hint" id="serverCodeHint">Players type this on the Join screen.</p></div>
+      <div class="big-number" id="serverCodeValue">---</div>
     </div>
-    <p class="hint" id="pinHint"></p>
-  </section>
-
-  <section class="panel" id="hostPlayerPanel">
-    <h2>Play too</h2>
-    <div id="hostJoinForm">
-      <p class="hint">Join as a player from here. You get a PIN like everyone else, and this device is also a station (the Station tab).</p>
-      <div class="row mt">
-        <input type="text" id="hostNameInput" maxlength="24" placeholder="Your name" autocomplete="off">
-        <button id="hostJoinBtn" class="primary">Join</button>
-      </div>
-      <div id="hostJoinError" class="hint mt" style="color:var(--bad)"></div>
+    <div id="hostPlaying" class="playing-row mt" hidden>
+      <span class="hint">Playing as <b id="hostPlayerName"></b></span>
+      <button id="hostPinHoldBtn">👆 Hold for PIN</button>
     </div>
-    <div id="hostPlaying" hidden>
-      <p class="hint">You're playing as <b id="hostPlayerName"></b>. Log in at any station with your PIN.</p>
-      <button id="hostPinHoldBtn" class="block mt">👆 Hold to see your PIN</button>
-      <div class="big-number mt" id="hostPinValue" hidden>---</div>
-    </div>
+    <div class="big-number mt" id="hostPinValue" hidden>---</div>
   </section>
 
   <section class="panel" id="deckPanel">
@@ -92,40 +102,19 @@
     <div class="ship-map" id="shipMap" role="img" aria-label="Which ship sections have a terminal connected">
       <img class="ship-art" src="art/ending/ship.webp" alt="">
       <div id="shipMarkers"></div>
-      <div class="map-caption">Terminal network · live</div>
     </div>
-    <div class="room-cards" id="roomCards"></div>
-    <p class="hint">A section lights up on the ship when a terminal is connected there. It shows the stations, never where players are.</p>
+    <p class="hint mt" id="sectionsHint">One screen per room. Tick the sections to use; Electrical and Reactor are always on.</p>
+    <div id="sectionList" class="sec-list"></div>
+    <div class="row mt" id="addSectionRow">
+      <input type="text" id="customSectionInput" placeholder="Add a section" maxlength="30">
+      <button id="addCustomSectionBtn">Add</button>
+    </div>
+    <div id="sectionsError" class="hint mt" style="color:var(--bad)"></div>
   </section>
 
   <section class="panel" id="lobbyPanel">
     <h2>Crew <span class="count" id="crewCount"></span></h2>
     <div class="crew-grid" id="playerList"></div>
-  </section>
-
-  <section class="panel" id="serverCodePanel" hidden>
-    <h2 id="serverCodeTitle">Game Key</h2>
-    <p class="hint" id="serverCodeHint">Give this to everyone joining — they enter it on the Join screen. Every device auto-assigns itself a room, so there's nothing else to coordinate.</p>
-    <div class="big-number" id="serverCodeValue" style="color:var(--accent)">---</div>
-  </section>
-
-  <section class="panel" id="sectionsPanel">
-    <h2>Sections (rooms)</h2>
-    <p class="hint">One task station goes in each room below — players must physically move between them. Electrical and Reactor are always included (that's where Lights Out and Reactor Meltdown get fixed). Tap to toggle any others, or add your own.</p>
-    <div id="fixedSections" class="stack mt"></div>
-    <div id="presetSections" class="stack mt"></div>
-    <div class="row mt">
-      <input type="text" id="customSectionInput" placeholder="Add a custom section" maxlength="30">
-      <button id="addCustomSectionBtn">Add</button>
-    </div>
-    <div id="customSectionsList" class="stack mt"></div>
-    <button id="saveSectionsBtn" class="block mt">Save Sections</button>
-    <div id="sectionsError" class="hint mt" style="color:var(--bad)"></div>
-  </section>
-
-  <section class="panel" id="networkInfoPanel">
-    <button id="networkInfoToggle" class="block" style="text-align:left">▸ Network info</button>
-    <div id="networkInfoBody" class="stack mt" hidden></div>
   </section>
 
   <section class="panel" id="startPanel">

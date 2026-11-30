@@ -311,6 +311,27 @@
 .ps #gameOverPanel{ text-align: center; }
 .ps #gameOverTitle.end-title{ display: table; margin: 2px auto 4px; padding: 2px 16px 4px; border-style: solid; border-width: 14px 22px;
   border-image: url(art/valve/03-title-plate.webp) 60 80 fill / 14px 22px stretch; font: 400 28px var(--display) !important; text-shadow: 0 3px 0 rgba(6,24,20,0.6); }
+/* Everything fits one phone screen: the scene sizes to the screen height,
+   the roles are a two-column list, and the reason line (the status plate
+   under the scene already says it) is left out. */
+.ps #gameOverTitle.end-title{ font-size: 24px !important; margin-bottom: 2px; }
+.ps #gameOverPanel .end-wrap{ gap: 4px; margin: 2px 0 6px; }
+.ps #gameOverPanel .end-scene{ width: min(100%, 36dvh); }
+.ps #gameOverReason{ display: none; }
+.ps body:has(#gameOverPanel:not([hidden])):has(#fixedActions[hidden]){ padding-bottom: 12px; }
+@media (max-height: 700px){
+  .ps #gameOverPanel .end-scene{ width: min(100%, 30dvh); }
+  .ps #gameOverTitle.end-title{ font-size: 20px !important; padding: 0 12px 2px; border-width: 11px 18px; border-image-width: 11px 18px; }
+  .ps #gameOverPanel .end-plate{ font-size: 13px; border-width: 8px 14px; border-image-width: 8px 14px; padding: 0 6px 2px; }
+  .ps #gameOverPanel .end-status{ font-size: 13px; border-width: 10px 14px; border-image-width: 10px 14px; padding: 0 6px; }
+  .ps #gameOverReveal li{ padding-top: 2px; padding-bottom: 2px; }
+}
+.ps #gameOverReveal{ display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5px; margin: 0; }
+.ps #gameOverReveal li{ min-height: 0; padding: 4px 6px 4px 10px; font-size: 13.5px; gap: 4px; margin: 0; }
+.ps #gameOverReveal li > span:first-child{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ps #gameOverReveal .pill{ font-size: 10px; padding: 2px 7px; flex: none; }
+.ps #gameOverReveal li.imp{ border-color: #c0412c; background: #f3d2c4; }
+.ps #gameOverReveal li.imp .pill{ background: #8a2316; color: #ffe0d6; }
 .ps #gameOverTitle.crew{ color: #a9ffc4 !important; }
 .ps #gameOverTitle.impostor{ color: #ffb08a !important; }
 

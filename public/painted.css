@@ -82,12 +82,22 @@
 .painted .progress-bar > div{ background: linear-gradient(90deg, #4fdc8b, #a5ffc2); box-shadow: 0 0 10px #66ed9c; }
 
 /* ---- Home ---- */
-.painted .porthole{ display: block; width: 46%; max-width: 190px; margin: -6px auto 6px; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.45)); }
-.painted .home-card{ display: grid; grid-template-columns: 84px 1fr; gap: 6px 14px; align-items: center; }
-.painted .home-card img{ width: 84px; height: auto; filter: drop-shadow(0 6px 6px rgba(0,0,0,0.3)); }
-.painted .home-card h2{ margin: 0; font-size: 23px; }
-.painted .home-card p, .painted .home-card .block-link{ grid-column: 1 / -1; margin: 0; }
-.painted .home-card .block-link button{ margin-top: 6px; }
+.painted .porthole{ display: block; width: 34%; max-width: 130px; margin: -10px auto 4px; filter: drop-shadow(0 8px 10px rgba(0,0,0,0.45)); }
+/* Each card is one row: icon | title over a one-line hint | small button. */
+.painted .home-card{ display: grid; grid-template-columns: 52px 1fr auto; grid-template-rows: auto auto; gap: 0 10px; align-items: center; margin-bottom: 8px;
+  border-width: 16px 16px; border-image-width: 16px 16px; padding: 4px 2px; }
+.painted .home-card img{ grid-row: 1 / 3; width: 52px; height: auto; filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3)); }
+.painted .home-card h2{ margin: 0; font-size: 20px; line-height: 1.1; align-self: end; }
+.painted .home-card p{ margin: 2px 0 0; font-size: 12.5px; line-height: 1.25; align-self: start; }
+.painted .home-card .block-link{ grid-column: 3; grid-row: 1 / 3; }
+.painted .home-card h2{ white-space: nowrap; }
+.painted .home-card .block-link button{ width: 84px; padding-left: 4px; padding-right: 4px; }
+/* Small phones: shrink the porthole and title so the whole menu still fits. */
+@media (max-height: 720px){
+  .painted body:has(.home-card){ padding-top: 4px; padding-bottom: 20px; }
+  .painted .porthole{ max-width: 84px; margin: -18px auto 0; }
+  .painted h1.title{ font-size: 24px; padding: 4px 12px; margin-bottom: 8px; }
+}
 
 /* ---- Host: ship schematic ---- */
 .painted .deck{ display: block; width: 100%; height: auto; margin-top: 8px; border-radius: 16px; background: #12312a;
@@ -128,15 +138,53 @@
 
 .painted .sec-icon{ display: inline-block; height: 1.4em; width: auto; vertical-align: -0.4em; }
 
-/* ---- Host: Control / Station switch and this device's own station ---- */
-.painted .host-tabs{ position: fixed; top: 0; left: 0; right: 0; z-index: 60; display: flex; gap: 6px; justify-content: center;
-  padding: 6px 8px calc(6px); background: linear-gradient(180deg, rgba(8,26,22,0.96), rgba(8,26,22,0.85)); box-shadow: 0 3px 10px rgba(0,0,0,0.4); }
-.painted .host-tabs button{ flex: 1; max-width: 220px; min-height: 42px !important; font-size: 15px !important; border-width: 11px 13px !important; padding: 0 6px 3px !important; }
-.painted .host-tabs button.on{ border-image-source: url(art/keypad/key-yellow-normal.webp) !important; }
-.host-page body{ padding-top: 66px; }
-.host-page body.no-station{ padding-top: 14px; }
-.painted .host-tabs[hidden]{ display: none; }
-.painted #stationPane{ position: fixed; left: 0; right: 0; top: 54px; bottom: 0; z-index: 50; background: #12312a; }
+/* ---- Host: top bar (station switch, sound, ☰ menu) and this device's own station ---- */
+.painted .host-bar{ position: fixed; top: 0; left: 0; right: 0; z-index: 60; display: flex; gap: 6px; align-items: center;
+  padding: 5px 8px; background: linear-gradient(180deg, rgba(8,26,22,0.96), rgba(8,26,22,0.85)); box-shadow: 0 3px 10px rgba(0,0,0,0.4); }
+.painted .host-bar .bar-spacer{ flex: 1; }
+.painted .host-bar button{ min-height: 38px !important; font-size: 14px !important; border-width: 10px 12px !important; padding: 0 6px 2px !important; }
+.painted .host-bar button.icon{ width: 46px; font-size: 18px !important; padding: 0 0 2px !important; }
+.painted .host-bar button.on{ border-image-source: url(art/keypad/key-yellow-normal.webp) !important; }
+.painted .host-bar [hidden]{ display: none; }
+.host-page body{ padding-top: 56px; }
+.painted .host-menu{ position: fixed; top: 52px; right: 6px; z-index: 70; width: min(320px, calc(100vw - 12px)); max-height: calc(100vh - 64px); overflow: auto;
+  box-shadow: 0 10px 24px rgba(0,0,0,0.5); margin: 0; }
+.painted .host-menu[hidden]{ display: none; }
+.painted .host-menu h3{ margin: 0 0 4px; font: 400 16px var(--display); letter-spacing: 0.04em; color: #1f4a43; }
+.painted .host-menu .pin-choice button{ min-height: 40px; font-size: 14px; border-width: 11px 13px; }
+.painted .host-menu .chip-row{ font-size: 12px; }
+.painted .name-prompt{ position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 16px;
+  background: rgba(4,16,13,0.75); }
+.painted .name-prompt[hidden]{ display: none; }
+.painted .name-prompt .panel{ width: min(380px, 100%); margin: 0; }
+.painted .name-prompt h2{ margin: 0 0 4px; }
+.painted .name-prompt input{ width: 100%; box-sizing: border-box; padding: 12px; font-size: 17px; }
+.painted .name-prompt .pin-choice button{ min-height: 40px; font-size: 13px; border-width: 11px 13px; }
+.painted .link-btn{ display: block; margin-left: auto; margin-right: auto; background: none !important; border: 0 !important; min-height: 0 !important;
+  padding: 4px !important; font: 800 13px var(--body) !important; letter-spacing: 0 !important; text-transform: none !important; color: #2f6b5c !important; text-decoration: underline; }
+/* Game key and "playing as" sit inside the status panel. */
+.painted .key-row{ display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.painted .key-row b{ font: 400 17px var(--display); letter-spacing: 0.04em; color: #1f4a43; }
+.painted .key-row p{ margin: 2px 0 0; font-size: 12px; }
+.painted .key-row .big-number{ font-size: 30px; padding: 2px 6px; border-width: 16px 18px; border-image-width: 16px 18px; color: #a9ffc4 !important; flex: none; }
+.painted .playing-row{ display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.painted .playing-row button{ min-height: 38px; font-size: 13px; border-width: 10px 12px; padding: 0 6px 2px; }
+/* One list of sections under the ship map: tick, name, live status. */
+.painted .sec-list{ display: grid; gap: 5px; margin-top: 8px; }
+.painted .sec-row{ display: grid; grid-template-columns: 22px auto 1fr; align-items: center; column-gap: 8px; margin: 0;
+  padding: 5px 10px; border-radius: 10px; border: 2px solid #839d80; background: #153a30; color: #e9ffe9; cursor: pointer;
+  text-transform: none; letter-spacing: 0; min-width: 0; }
+.painted .sec-row.live{ border-color: var(--tone); box-shadow: inset 4px 0 var(--tone); }
+.painted .sec-row.off{ opacity: 0.55; }
+.painted .sec-row input{ width: 18px; height: 18px; margin: 0; accent-color: #4fdc8b; }
+.painted .sec-lock{ font-size: 12px; text-align: center; }
+.painted .sec-remove{ min-height: 22px !important; width: 22px; padding: 0 !important; border: 0 !important; background: #6b2a22 !important; color: #fff !important;
+  border-radius: 6px !important; font: 800 12px var(--body) !important; }
+.painted .sec-name{ font: 400 15px var(--display); letter-spacing: 0.02em; white-space: nowrap; }
+.painted .sec-status{ text-align: right; font: 800 11.5px var(--body); color: #9fb5aa; overflow-wrap: anywhere; }
+.painted .sec-row.live .sec-status{ color: #a5ffc2; }
+.painted .ship-map{ max-width: 270px; margin-left: auto; margin-right: auto; }
+.painted #stationPane{ position: fixed; left: 0; right: 0; top: 48px; bottom: 0; z-index: 50; background: #12312a; }
 .painted #stationPane[hidden]{ display: none; }
 .painted #hostStation{ width: 100%; height: 100%; border: 0; display: block; }
 .painted body.on-station{ overflow: hidden; }
