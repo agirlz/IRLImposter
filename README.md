@@ -69,7 +69,7 @@ short game through the real Supabase relay and needs internet.
   room, logging in with your PIN, crew vs. impostor roles, getting directed
   station to station, always logging out, and impostor sabotage — with
   Back/Next, a dot tracker, and a Close button reachable from any slide —
-  and **Practice Games**, free play for all 5 task mini-games with no
+  and **Practice Games**, free play for all 8 task mini-games with no
   effect on the real game, so everyone can get comfortable with the
   controls before it counts. Neither is available once a round is
   underway.
@@ -347,12 +347,15 @@ overridable via environment variables of the same name):
 
 ## Task mini-games
 
-Five task mini-games ship in `public/tasks/`: Conduit Patch (wire connect),
+Eight task mini-games ship in `public/tasks/`: Conduit Patch (wire connect),
 Power Cycle (hold to charge), Sequence Lock (Simon Says), Valve Dial
 (turn a wheel into the green zone and hold it; file `steady-hand.html`, art
 in `public/art/valve/`), and Access Code (memorize and enter a
-code). Each section is randomly assigned one of these for the round, and
-every player gets one task per section. The same 5 files also power
+code), plus Vent Pressure (tap pipes past the green line before they
+burst), Sample Sort (rack jars by their label, not their colour) and Signal
+Tuner (drag two sliders to match a wave). Each section is randomly assigned
+one of these for the round, and every player gets one task per section. The
+same 8 files also power
 **Practice Games** on each terminal's front screen (before a round starts) —
 free play with no server round-trip and no effect on the real game, so
 anyone can try every game type first.

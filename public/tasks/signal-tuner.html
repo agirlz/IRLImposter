@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en" class="task-page retro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Signal Tuner</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../retro.css">
+<style>
+  body{ touch-action: none; }
+  #scope{ position: absolute; left: 106px; top: 462px; width: 688px; height: 286px; border-radius: 22px; pointer-events: none; }
+  .grip{ will-change: left; }
+  .board-page .slide-hit{ position: absolute; border: 0; padding: 0; margin: 0; background: none; cursor: grab; touch-action: none; z-index: 5; }
+  .board-page .slide-hit:active{ cursor: grabbing; }
+  .board-page .slide-hit:focus-visible{ outline: 6px solid #adffd2; outline-offset: 4px; border-radius: 60px; }
+</style>
+</head>
+<body>
+<script src="../sfx.js"></script>
+<script src="../retro.js"></script>
+<script src="../retro-board.js"></script>
+<script>
+  // Drag the two sliders until your (amber) wave sits on the ship's (green)
+  // one; hold a 90% match for one second to lock it.
+  var B = RetroBoard({ height: 1250, title: "Signal Tuner", prompt: "Line your wave up with the signal",
+    room: "Communications", icon: Retro.icons.comms, minScale: 0.3 });
+
+  B.nine("valve/12-crt-display.webp", 70, 50, 60, 420, 780, 370);
+  var cv = document.createElement("canvas"); cv.id = "scope"; cv.width = 1376; cv.height = 572;
+  B.stage.appendChild(cv);
+  var ctx = cv.getContext("2d");
+  var matchText = B.text("Match 0%", 110, 462, 680, 60, "crt", "font-size:40px", "pct");
+
+  // Track sprite 900x127 drawn at 760x107; its channel runs x 38-726 of that,
+  // so the grip's centre travels 150-754 on the stage.
+  var LO = 150, HI = 754;
+  function slider(y, label, min, max, value, fmt){
+    B.text(label, 80, y, 420, 50, "display ink", "font-size:40px;justify-items:start;padding-left:6px");
+    var val = B.text("", 400, y, 420, 50, "display ink", "font-size:40px;justify-items:end;padding-right:6px");
+    B.img("modules/slider-track.webp", 70, y + 55, 760, 107);
+    var grip = B.img("modules/slider-grip.webp", 0, y + 47, 120, 122);
+    grip.classList.add("grip");
+    var hit = document.createElement("button");
+    hit.type = "button"; hit.className = "slide-hit"; hit.setAttribute("aria-label", label);
+    hit.setAttribute("role", "slider"); hit.setAttribute("aria-valuemin", min); hit.setAttribute("aria-valuemax", max);
+    hit.style.cssText = "left:60px;top:" + (y + 35) + "px;width:780px;height:150px";
+    B.stage.appendChild(hit);
+    var s = { min: min, max: max, value: value, grip: grip, val: val, hit: hit, fmt: fmt };
+    function fromPointer(e){
+      var r = B.stage.getBoundingClientRect();
+      var x = (e.clientX - r.left) * 900 / r.width;
+      set(s, min + (Math.max(LO, Math.min(HI, x)) - LO) / (HI - LO) * (max - min));
+    }
+    hit.addEventListener("pointerdown", function(e){
+      if (done) return;
+      e.preventDefault(); hit.setPointerCapture(e.pointerId); s.drag = true; fromPointer(e);
+    });
+    hit.addEventListener("pointermove", function(e){ if (s.drag && !done) fromPointer(e); });
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(function(ev){ hit.addEventListener(ev, function(){ s.drag = false; }); });
+    hit.addEventListener("keydown", function(e){
+      var step = (max - min) / 100;
+      if (e.key === "ArrowRight" || e.key === "ArrowUp"){ e.preventDefault(); set(s, s.value + step); }
+      if (e.key === "ArrowLeft" || e.key === "ArrowDown"){ e.preventDefault(); set(s, s.value - step); }
+    });
+    set(s, value);
+    return s;
+  }
+  function set(s, v){
+    if (done) return;
+    s.value = Math.max(s.min, Math.min(s.max, v));
+    s.grip.style.left = (LO + (s.value - s.min) / (s.max - s.min) * (HI - LO) - 60) + "px";
+    s.val.textContent = s.fmt(s.value);
+    s.hit.setAttribute("aria-valuenow", s.value.toFixed(2));
+  }
+  var done = false;
+  var freq = slider(808, "Frequency", 1, 6, 1.2, function(v){ return v.toFixed(1) + " Hz"; });
+  var amp = slider(1000, "Amplitude", 0.15, 1, 0.3, function(v){ return Math.round(v * 100) + "%"; });
+  B.fit();
+
+  var tf = 2 + Math.random() * 3.5, ta = 0.4 + Math.random() * 0.5;
+  var t = 0, matchedFor = 0, last = null, wasMatched = false;
+
+  function wave(f, a, color, width, glow){
+    var w = cv.width, h = cv.height;
+    ctx.save(); ctx.shadowColor = color; ctx.shadowBlur = glow;
+    ctx.beginPath(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = "round";
+    for (var x = 0; x <= w; x += 4){
+      var y = h / 2 - Math.sin(x / w * f * Math.PI * 2 + t) * a * h * 0.4;
+      x ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+    }
+    ctx.stroke(); ctx.restore();
+  }
+  function frame(ts){
+    var dt = last === null ? 0 : Math.min(0.1, (ts - last) / 1000); last = ts; t += dt * 2.4;
+    var err = Math.abs(freq.value - tf) / 5 + Math.abs(amp.value - ta);
+    var pct = Math.max(0, Math.round(100 - err * 200));
+    var matched = pct >= 90;
+    if (!done) matchText.textContent = "Match " + pct + "%";
+    matchText.className = "t crt" + (matched ? "" : " warn");
+    var w = cv.width, h = cv.height;
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(99,242,154,0.14)"; ctx.lineWidth = 2;
+    for (var g = 1; g < 8; g++){ var gx = w * g / 8; ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke(); }
+    for (g = 1; g < 6; g++){ var gy = h * g / 6; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke(); }
+    wave(tf, ta, "#63f29a", 8, 18);
+    wave(freq.value, amp.value, matched ? "#d8ffe6" : "#ffb340", 6, 14);
+    if (!done){
+      if (matched && !wasMatched && window.SFX) SFX.chime();
+      wasMatched = matched;
+      matchedFor = matched ? matchedFor + dt : 0;
+      if (matchedFor > 1){
+        done = true; matchText.textContent = "Signal locked";
+        freq.hit.disabled = amp.hit.disabled = true;
+        Retro.finish("signal-tuner", "Signal locked");
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>

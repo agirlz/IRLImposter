@@ -67,6 +67,9 @@ function attach(io, options) {
     { id: "sequence-lock", name: "Sequence Lock", hint: "Repeat the light pattern", file: "sequence-lock.html" },
     { id: "steady-hand", name: "Valve Dial", hint: "Turn the wheel into the green zone", file: "steady-hand.html" },
     { id: "access-code", name: "Access Code", hint: "Memorize and enter the code", file: "access-code.html" },
+    { id: "vent-pressure", name: "Vent Pressure", hint: "Vent the pipes before they burst", file: "vent-pressure.html" },
+    { id: "sample-sort", name: "Sample Sort", hint: "Rack each sample by its label", file: "sample-sort.html" },
+    { id: "signal-tuner", name: "Signal Tuner", hint: "Match the ship's signal", file: "signal-tuner.html" },
   ];
 
   const SABOTAGE_KINDS = {

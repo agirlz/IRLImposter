@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" class="task-page retro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample Sort</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../retro.css">
+<style>
+  body{ touch-action: manipulation; }
+  /* A vial is the painted jar sprite over a live liquid fill, with the
+     substance's symbol printed on its paper label. Sizes are percentages so
+     the same markup works for the big shelf jars and the small stored ones. */
+  .board-page .vial{ position: absolute; border: 0; padding: 0; margin: 0; background: none; cursor: pointer;
+    transition: transform 0.15s ease-out, filter 0.15s; }
+  .board-page .vial .liq{ position: absolute; left: 9%; right: 9%; top: 40%; bottom: 9%; border-radius: 6% 6% 22% 22% / 4% 4% 14% 14%;
+    background: linear-gradient(90deg, rgba(255,255,255,0.25), rgba(255,255,255,0) 35%, rgba(0,0,0,0.25)), var(--c); }
+  .board-page .vial img{ position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+  .board-page .vial .lbl{ position: absolute; left: 8%; right: 8%; top: 48.5%; height: 19%; display: grid; place-items: center; pointer-events: none; }
+  .board-page .vial .lbl svg{ height: 78%; width: auto; color: #183634; }
+  .board-page .vial.picked{ transform: translateY(-28px); filter: drop-shadow(0 0 18px #9dffc6) drop-shadow(0 0 6px #9dffc6); }
+  .board-page .vial.gone{ visibility: hidden; }
+  .board-page .vial:focus-visible{ outline: 6px solid #adffd2; outline-offset: 4px; border-radius: 20px; }
+  .board-page .bin{ position: absolute; border: 0; padding: 0; margin: 0; background: none; cursor: pointer; }
+  .board-page .bin > img{ position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+  .board-page .bin .name{ position: absolute; left: 7%; right: 7%; top: 72%; height: 20%; display: flex; align-items: center; justify-content: center; gap: 10px;
+    font: 400 34px var(--display); letter-spacing: 0.04em; color: #183634; pointer-events: none; }
+  .board-page .bin .name svg{ width: 38px; height: 38px; }
+  .board-page .bin .lamp{ position: absolute; right: 9%; top: 6%; width: 30px; height: 30px; border-radius: 50%; background: var(--c);
+    box-shadow: 0 0 14px var(--c), inset 0 -4px 0 rgba(0,0,0,0.25); border: 3px solid rgba(0,0,0,0.35); }
+  .board-page .bin.wrong{ animation: shake 0.35s; }
+  .board-page .bin:focus-visible{ outline: 6px solid #adffd2; outline-offset: 4px; border-radius: 30px; }
+  @keyframes shake{ 20%{ translate: -10px 0; } 60%{ translate: 10px 0; } }
+</style>
+</head>
+<body>
+<script src="../sfx.js"></script>
+<script src="../retro.js"></script>
+<script src="../retro-board.js"></script>
+<script>
+  // Six samples, three substances. Each jar's liquid is a random colour that
+  // is never its own, and each rack wears another substance's colour, so the
+  // only reliable match is the symbol on the label.
+  var B = RetroBoard({ height: 1230, title: "Sample Sort", prompt: "Match the label, not the colour",
+    room: "Medbay", icon: Retro.icons.lab, minScale: 0.3, views: [[415, 1000]] });
+
+  var KINDS = [
+    { name: "FUEL", c: "#3c8cf0", icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2s7 8 7 13a7 7 0 0 1-14 0c0-5 7-13 7-13z"/></svg>' },
+    { name: "PLASMA", c: "#f0559a", icon: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>' },
+    { name: "COOLANT", c: "#f3c232", icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></svg>' },
+  ];
+  function shuffle(a){ for (var i = a.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function vialEl(tag, k, colour, x, y, w){
+    var v = document.createElement(tag);
+    v.className = "vial"; v.style.cssText = "left:" + x + "px;top:" + y + "px;width:" + w + "px;height:" + Math.round(w * 420 / 222) + "px;--c:" + colour;
+    v.innerHTML = '<div class="liq"></div><img alt="" draggable="false" src="../art/modules/sample-vial.webp"><div class="lbl">' + KINDS[k].icon + "</div>";
+    return v;
+  }
+
+  B.img("valve/12-crt-display.webp", 100, 1000, 700, 150);
+  var statusEl = B.text("Tap a sample", 120, 1015, 660, 120, "crt", "font-size:62px", "status");
+
+  var picked = null, stored = 0, done = false, counts = [0, 0, 0], bins = [];
+  shuffle([0, 0, 1, 1, 2, 2]).forEach(function(k, i){
+    var colour = KINDS[(k + 1 + Math.floor(Math.random() * 2)) % 3].c; // never its own colour
+    var j = vialEl("button", k, colour, 40 + i * 138, 445, 130);
+    j.type = "button"; j.dataset.k = k; j.setAttribute("aria-label", KINDS[k].name + " sample");
+    j.addEventListener("click", function(){
+      if (done || j.classList.contains("gone")) return;
+      if (picked) picked.classList.remove("picked");
+      picked = j; j.classList.add("picked");
+      if (window.SFX) SFX.click();
+      setStatus("Holding " + KINDS[k].name.toLowerCase());
+    });
+    B.stage.appendChild(j);
+  });
+
+  var order = shuffle([0, 1, 2]);
+  order.forEach(function(k, i){
+    var bx = 40 + i * 280, by = 730;
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "bin"; b.setAttribute("aria-label", KINDS[k].name + " rack");
+    b.style.cssText = "left:" + bx + "px;top:" + by + "px;width:260px;height:246px;--c:" + KINDS[order[(i + 1) % 3]].c;
+    b.innerHTML = '<img alt="" draggable="false" src="../art/modules/sample-rack-bay.webp"><div class="lamp"></div>' +
+      '<div class="name">' + KINDS[k].icon + KINDS[k].name + "</div>";
+    b.addEventListener("click", function(){
+      if (done) return;
+      if (!picked){ setStatus("Tap a sample first"); return; }
+      if (+picked.dataset.k !== k){
+        b.classList.remove("wrong"); void b.offsetWidth; b.classList.add("wrong");
+        if (window.SFX) SFX.error();
+        setStatus("Wrong rack!", "bad");
+        return;
+      }
+      // Stand the sample up in the rack's cup, two to a rack.
+      var mini = vialEl("div", k, picked.style.getPropertyValue("--c"), 52 + counts[k] * 82, 22, 74);
+      mini.style.pointerEvents = "none"; b.appendChild(mini);
+      counts[k]++;
+      picked.classList.remove("picked"); picked.classList.add("gone"); picked = null;
+      stored++;
+      if (window.SFX) SFX.chime();
+      setStatus(stored < 6 ? "Stored " + stored + "/6" : "All stored");
+      if (stored === 6){ done = true; Retro.finish("sample-sort", "Samples stored"); }
+    });
+    B.stage.appendChild(b); bins.push(b);
+  });
+  B.fit();
+
+  function setStatus(text, cls){ statusEl.textContent = text; statusEl.className = "t crt" + (cls ? " " + cls : ""); }
+</script>
+</body>
+</html>

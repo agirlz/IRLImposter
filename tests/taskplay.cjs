@@ -1,4 +1,4 @@
-// Plays all five mini-games to completion with real touch events, inside the
+// Plays all eight mini-games to completion with real touch events, inside the
 // real station task area, at four screen sizes — and checks nothing is cut off.
 // usage: node tests/taskplay.cjs [port] [screenshotDir]
 const path = require("path");
@@ -112,6 +112,53 @@ run(async () => {
     }
     await touch("touchEnd");
     check(`${label} Valve Dial completes by touch`, steady && (await doneAfter(before, 2500)));
+
+    // ---- Vent Pressure: tap any pipe that is past the green line until 8 count.
+    f = await load("vent-pressure"); before = await page.evaluate(() => window.done);
+    m = await fits(f); check(`${label} Vent Pressure fits`, !m.bad.length, m.bad.join());
+    await shot("vent-pressure");
+    const keys = await f.evaluate(() => Array.prototype.map.call(document.querySelectorAll(".vent-key"), (k) => { const r = k.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, h: r.height }; }));
+    check(`${label} Vent Pressure keys are big enough to tap`, keys[0].h >= 30, `${Math.round(keys[0].h)}px tall`);
+    const ventEnd = Date.now() + 30000;
+    while (Date.now() < ventEnd) {
+      const s = await f.evaluate(() => ({ done, levels: pipes.map((p) => p.level) }));
+      if (s.done) break;
+      const i = s.levels.findIndex((l) => l >= 0.56 && l < 0.84);
+      if (i >= 0) await tap(keys[i].x, keys[i].y); else await sleep(80);
+    }
+    check(`${label} Vent Pressure completes by touch`, await doneAfter(before, 2500));
+
+    // ---- Sample Sort: tap each jar, then the rack with the same label.
+    f = await load("sample-sort"); before = await page.evaluate(() => window.done);
+    m = await fits(f); check(`${label} Sample Sort fits`, !m.bad.length, m.bad.join());
+    await shot("sample-sort");
+    const jars = await f.evaluate(() => Array.prototype.map.call(document.querySelectorAll("button.vial"), (j) => { const r = j.getBoundingClientRect(); return { k: j.getAttribute("aria-label").split(" ")[0], x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width }; }));
+    const racks = await f.evaluate(() => Array.prototype.map.call(document.querySelectorAll("button.bin"), (b) => { const r = b.getBoundingClientRect(); return { k: b.getAttribute("aria-label").split(" ")[0], x: r.x + r.width / 2, y: r.y + r.height / 2 }; }));
+    check(`${label} Sample Sort jars are big enough to tap`, jars[0].w >= 30, `${Math.round(jars[0].w)}px wide`);
+    for (const j of jars) {
+      await tap(j.x, j.y);
+      const r = racks.find((rk) => rk.k === j.k);
+      await tap(r.x, r.y);
+    }
+    check(`${label} Sample Sort completes by touch`, await doneAfter(before, 2500));
+
+    // ---- Signal Tuner: drag both grips onto the hidden target values.
+    f = await load("signal-tuner"); before = await page.evaluate(() => window.done);
+    m = await fits(f); check(`${label} Signal Tuner fits`, !m.bad.length, m.bad.join());
+    await shot("signal-tuner");
+    const drags = await f.evaluate(() => {
+      const r = B.stage.getBoundingClientRect(), k = r.width / 900;
+      const gx = (s, v) => r.left + k * (150 + (v - s.min) / (s.max - s.min) * 604);
+      return [[freq, tf, 808], [amp, ta, 1000]].map(([s, v, y]) => ({ from: gx(s, s.value), to: gx(s, v), y: r.top + k * (y + 108) }));
+    });
+    for (const d of drags) {
+      await touch("touchStart", d.from, d.y);
+      await sleep(40);
+      for (let s = 1; s <= 8; s++) { await touch("touchMove", d.from + ((d.to - d.from) * s) / 8, d.y); await sleep(20); }
+      await touch("touchEnd");
+      await sleep(80);
+    }
+    check(`${label} Signal Tuner completes by touch`, await doneAfter(before, 3500));
 
     // ---- Conduit Patch
     f = await load("conduit-patch"); before = await page.evaluate(() => window.done);

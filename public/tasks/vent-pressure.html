@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en" class="task-page retro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vent Pressure</title>
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../retro.css">
+<style>
+  body{ touch-action: none; }
+  /* Live parts inside each painted pipe housing: the gauge liquid, the
+     half-way "ready" tick and the red burst line. */
+  .gauge{ position: absolute; overflow: hidden; border-radius: 34px; background: #0b1a1a;
+    box-shadow: inset 0 10px 24px rgba(0,0,0,0.7); }
+  .gauge i{ position: absolute; left: 0; right: 0; bottom: 0; height: 0;
+    background: linear-gradient(0deg, #1f8a7a, #2bb3a0); transition: background-color 0.2s; }
+  .gauge.ready i{ background: linear-gradient(0deg, #2fc86d, #7dffb0); box-shadow: 0 0 24px rgba(99,242,154,0.6); }
+  .gauge.hot i{ background: linear-gradient(0deg, #f0a02a, #ff5a3c); box-shadow: 0 0 24px rgba(255,110,60,0.7); }
+  .gauge .mark{ position: absolute; left: 0; right: 0; height: 8px; z-index: 1; }
+  .gauge .half{ background: repeating-linear-gradient(90deg, #7dffb0 0 14px, transparent 14px 22px); opacity: 0.8; }
+  .gauge .red{ background: repeating-linear-gradient(90deg, #ff5a3c 0 14px, transparent 14px 22px); }
+  .board-page .pipe-hit{ position: absolute; border: 0; padding: 0; margin: 0; background: none; cursor: pointer; touch-action: none; z-index: 5; }
+  .board-page .pipe-hit:focus-visible{ outline: 6px solid #adffd2; outline-offset: 4px; border-radius: 30px; }
+  .housing.burst{ animation: shake 0.35s; }
+  .gauge.burst{ background: #4a1510; }
+  @keyframes shake{ 20%{ translate: -10px 0; } 60%{ translate: 10px 0; } }
+  .puff{ opacity: 0; }
+  .puff.go{ animation: puff 0.8s ease-out; }
+  .puff.big.go{ animation: puffBig 0.9s ease-out; }
+  @keyframes puff{ 0%{ opacity: 0.95; transform: translateY(0) scale(0.6); } 100%{ opacity: 0; transform: translateY(-90px) scale(1.25); } }
+  @keyframes puffBig{ 0%{ opacity: 1; transform: translateY(0) scale(0.9); } 100%{ opacity: 0; transform: translateY(-120px) scale(1.9); } }
+</style>
+</head>
+<body>
+<script src="../sfx.js"></script>
+<script src="../retro.js"></script>
+<script src="../retro-board.js"></script>
+<script>
+  // Four pipes fill at different speeds. Venting one past the green line
+  // counts; letting one reach the red line bursts it and costs one.
+  var B = RetroBoard({ height: 1480, title: "Vent Pressure", prompt: "Vent each pipe past the green line",
+    room: "Engineering", icon: Retro.icons.pipes, minScale: 0.27, views: [[590, 1430]] });
+
+  B.img("valve/12-crt-display.webp", 100, 420, 700, 177);
+  var readout = B.text("Vented 0/8", 120, 440, 660, 137, "crt", "font-size:78px", "readout");
+
+  var GOAL = 8, READY = 0.5, BURST = 0.88;
+  var vented = 0, done = false, last = null, pipes = [];
+  // Housing sprite is 183x640; its clear window is x 30-152, y 112-572.
+  var PW = 183, PH = 640, PY = 615, GAP = 20, X0 = (900 - (4 * PW + 3 * GAP)) / 2;
+  for (var i = 0; i < 4; i++){
+    var x = X0 + i * (PW + GAP);
+    var gauge = document.createElement("div"); gauge.className = "gauge";
+    gauge.style.cssText = "left:" + (x + 32) + "px;top:" + (PY + 114) + "px;width:118px;height:456px";
+    gauge.innerHTML = '<div class="mark red" style="top:' + ((1 - BURST) * 100) + '%"></div>' +
+      '<div class="mark half" style="top:' + ((1 - READY) * 100) + '%"></div><i></i>';
+    B.stage.appendChild(gauge);
+    B.img("modules/pressure-glass-overlay.webp", x, PY, PW, PH, "opacity:0.8");
+    var housing = B.img("modules/pressure-pipe-housing.webp", x, PY, PW, PH);
+    housing.classList.add("housing");
+    var puff = B.img("modules/steam-puff.webp", x - 10, PY - 120, 200, 187);
+    puff.classList.add("puff");
+    var key = B.key("coral", x - 4, PY + PH + 15, PW + 8, 114, "VENT", { size: 42, manualPress: true, cls: "vent-key", aria: "Vent pipe " + (i + 1) });
+    // The whole pipe is a tap target too, not just the small key under it.
+    var hit = document.createElement("button");
+    hit.type = "button"; hit.className = "pipe-hit"; hit.tabIndex = -1; hit.setAttribute("aria-hidden", "true");
+    hit.style.cssText = "left:" + x + "px;top:" + PY + "px;width:" + PW + "px;height:" + PH + "px";
+    B.stage.appendChild(hit);
+    var p = { i: i, gauge: gauge, fill: gauge.querySelector("i"), housing: housing, puff: puff, key: key, level: Math.random() * 0.3, rate: 0 };
+    newRate(p);
+    [key, hit].forEach(function(el){
+      el.addEventListener("pointerdown", function(e){ e.preventDefault(); vent(this); }.bind(p));
+      el.addEventListener("keydown", function(e){ if ((e.key === " " || e.key === "Enter") && !e.repeat){ e.preventDefault(); vent(this); } }.bind(p));
+    });
+    pipes.push(p);
+  }
+  B.fit();
+
+  function newRate(p){ p.rate = 0.09 + Math.random() * 0.12; }
+  function replay(el, cls){ el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function vent(p){
+    if (done) return;
+    p.key.classList.add("pressed");
+    setTimeout(function(){ p.key.classList.remove("pressed"); }, 140);
+    p.puff.classList.remove("big"); replay(p.puff, "go");
+    if (p.level >= READY){
+      vented++;
+      if (window.SFX) SFX.chime();
+    } else if (window.SFX) SFX.click();
+    p.level = 0; newRate(p); update();
+  }
+  function burst(p){
+    vented = Math.max(0, vented - 1); p.level = 0; newRate(p);
+    replay(p.housing, "burst");
+    p.gauge.classList.add("burst"); setTimeout(function(){ p.gauge.classList.remove("burst"); }, 350);
+    p.puff.classList.add("big"); replay(p.puff, "go");
+    if (window.SFX) SFX.error();
+    update(true);
+  }
+  function update(bad){
+    readout.textContent = bad ? "Burst! " + vented + "/" + GOAL : "Vented " + vented + "/" + GOAL;
+    readout.className = "t crt" + (bad ? " bad" : "");
+    if (vented >= GOAL && !done){
+      done = true;
+      readout.textContent = "Pressure OK";
+      pipes.forEach(function(p){ p.key.disabled = true; });
+      Retro.finish("vent-pressure", "Pressure relieved");
+    }
+  }
+  function frame(ts){
+    if (done) return;
+    var dt = last === null ? 0 : Math.min(0.1, (ts - last) / 1000); last = ts;
+    pipes.forEach(function(p){
+      p.level += p.rate * dt;
+      if (p.level >= BURST) burst(p);
+      p.fill.style.height = (p.level * 100) + "%";
+      p.gauge.classList.toggle("ready", p.level >= READY && p.level < 0.75);
+      p.gauge.classList.toggle("hot", p.level >= 0.75);
+    });
+    requestAnimationFrame(frame);
+  }
+  update();
+  requestAnimationFrame(frame);
+</script>
+</body>
+</html>

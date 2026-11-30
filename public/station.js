@@ -1214,7 +1214,10 @@ const PRACTICE_GAMES = [
   { file: "power-cycle.html", name: "Power Cycle", icon: "🔋", art: "modules/power-gauge-bezel.webp", color: "cyan" },
   { file: "sequence-lock.html", name: "Sequence Lock", icon: "🎯", art: "keypad/key-coral-normal.webp", color: "purple" },
   { file: "steady-hand.html", name: "Valve Dial", icon: "🛞", art: "valve/08-valve-wheel.webp", color: "green" },
-  { file: "access-code.html", name: "Access Code", icon: "🔢", art: "keypad/key-yellow-normal.webp", color: "pink", wide: true },
+  { file: "access-code.html", name: "Access Code", icon: "🔢", art: "keypad/key-yellow-normal.webp", color: "pink" },
+  { file: "vent-pressure.html", name: "Vent Pressure", icon: "💨", art: "modules/pressure-pipe-housing.webp", color: "amber" },
+  { file: "sample-sort.html", name: "Sample Sort", icon: "🧪", art: "modules/sample-vial.webp", color: "cyan" },
+  { file: "signal-tuner.html", name: "Signal Tuner", icon: "📡", art: "modules/slider-grip.webp", color: "purple" },
 ];
 function renderPracticeGrid() {
   const grid = $("#practiceGrid");
